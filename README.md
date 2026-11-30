@@ -1,36 +1,199 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ledger — a multi-tenant headless CMS
 
-## Getting Started
+A production-oriented, Contentful-inspired headless CMS built with **Next.js 16, TypeScript, Firebase and Tailwind CSS**. Multiple organisations share one application while their content, media, members and API keys stay completely isolated.
 
-First, run the development server:
+![Overview](docs/images/overview.jpg)
+
+## What is included
+
+- **Multi-tenant workspaces** — workspace switcher, slug-based dashboard URLs, isolated repositories, membership verification on every request.
+- **Roles and environments** — OWNER / ADMIN / EDITOR / VIEWER, granular permissions, master / development / staging with per-key environment scoping.
+- **Content type builder** — 12 field types, required/unique/default values, validation rules, drag-order, API IDs, model versioning and archived fields.
+- **Dynamic entries** — forms generated from the model, server-side Zod validation, unique-value index, drafts, publish/unpublish, immutable snapshots and revision restore.
+- **Rich text** — Tiptap editor with slash commands, tables, task lists and image upload, storing structured ProseMirror JSON and rendered safely without `dangerouslySetInnerHTML`.
+- **Conditional fields** — JSON Logic visibility/disable rules, role-aware conditions, optional clearing when hidden.
+- **Editorial safety** — compressed image uploads with progress and cancellation, local draft recovery, and form-level undo/redo.
+- **Media library** — uploads validated server-side, workspace-prefixed storage paths, alt text, replace-in-place, entry picker.
+- **Delivery API** — hashed read-only keys, published content only, filters, sorting, search, cursor pagination, reference expansion, media resolution, ETags and rate limiting.
+- **Management API** — thin route handlers over service modules, consistent envelopes and error codes.
+- **Security** — HttpOnly session cookies, Firebase Admin SDK server-side, restrictive Firestore/Storage rules, same-origin mutation checks, audit logs.
+- **Demo mode** — a real file-backed data driver so the entire product runs without a Firebase project. Same repositories, same services, same UI.
+
+> The **local driver is not mock UI**: it is a persistent document store implementing the same query contract as Firestore (including cursor pagination). Production switches to Firestore with environment variables only.
+
+## Quick start
+
+### Option A — run against the local Firebase emulator (current setup)
 
 ```bash
+npm install
+npm run emulators   # imports ../.ledger-emulator-data and exports on exit
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000> and sign in with the account in the Auth emulator
+(`misham@wigoh.ai` in this workspace). Emulator UI: <http://127.0.0.1:4000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The emulator data lives in `../.ledger-emulator-data/` — outside the Next project
+so dev-server file watching does not loop on emulator logs and exports. Always
+start it with `npm run emulators`, not plain `firebase emulators:start`, or the
+workspace will be empty on the next boot. The command runs Firebase from the
+parent directory so `firebase-debug.log` is not written inside the Next watcher.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Option B — run without Firebase
 
-## Learn More
+```bash
+cp .env.example .env.local
+npm run seed        # destructive: resets .data/ and creates a demo
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Demo login: `demo@ledger.local` / `demo1234`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> Never point `npm run seed` at a Firebase project. It only targets the local
+> file driver.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The seed creates:
 
-## Deploy on Vercel
+- Northwind Studio — 4 content models, 13 entries, 12 generated assets, 3 members, three environments, an API key.
+- Hearth & Field — a second workspace for the same owner (workspace switching).
+- Meridian Group — an isolated tenant owned by another user (demonstrates tenant isolation).
+- A development-only draft to demonstrate environment isolation.
+- A delivery key at `.data/demo-api-key.txt` (also printed by the seed).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Next.js |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run seed` | **Destructive** reset of local demo data, uploads and key |
+| `npm run smoke` | End-to-end API checks against a running server |
+| `npm test` | Vitest unit + component tests (39 tests) |
+| `npm run typecheck` | TypeScript |
+| `npm run lint` | ESLint |
+| `node scripts/screenshots.mjs` | Capture the UI with local Chrome (Playwright) |
+
+## Demo assets
+
+The seed writes real PNG files generated locally (no external image hosts), so media fields, uploads and the delivery asset API work offline.
+
+## Using Firebase in production
+
+1. Create a Firebase project and enable **Authentication (Email/Password)**, **Firestore** and **Storage**.
+2. Create a service account (Firebase console → Project settings → Service accounts) and issue a key.
+3. Fill in the environment:
+
+```dotenv
+CMS_DATA_DRIVER=firebase
+CMS_STORAGE_DRIVER=firebase
+CMS_SESSION_SECRET=<openssl rand -hex 32>
+CMS_API_KEY_PEPPER=<openssl rand -hex 32>
+
+NEXT_PUBLIC_FIREBASE_API_KEY=...
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=...
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=...
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=...
+NEXT_PUBLIC_FIREBASE_APP_ID=...
+
+FIREBASE_PROJECT_ID=...
+FIREBASE_CLIENT_EMAIL=...
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n..."
+FIREBASE_STORAGE_BUCKET=...
+```
+
+`FIREBASE_SERVICE_ACCOUNT_JSON` / `FIREBASE_SERVICE_ACCOUNT_PATH` are also supported. Never expose these values to the browser.
+
+4. Deploy rules and indexes:
+
+```bash
+npm i -g firebase-tools
+firebase login
+firebase deploy --only firestore:rules,firestore:indexes,storage
+```
+
+5. Deploy the Next.js app to Vercel (or any Node host) with the same environment variables. Admin SDK routes need the Node.js runtime (uploads already declare it).
+
+No application code changes are required. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design and [docs/SECURITY.md](docs/SECURITY.md) for the threat model.
+
+## Delivery API in 30 seconds
+
+```bash
+KEY=$(cat .data/demo-api-key.txt)
+
+curl "http://localhost:3000/api/v1/delivery/blog-post?limit=2&include=1" \
+  -H "Authorization: Bearer $KEY"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "ent_...",
+      "contentType": "blog-post",
+      "slug": "on-quiet-interfaces",
+      "fields": {
+        "title": "On quiet interfaces",
+        "cover_image": { "url": "…", "alt": "cover 1", "width": 1200, "height": 760 },
+        "author": { "id": "ent_...", "contentType": "author", "fields": { "name": "Ada Lovelace" } }
+      },
+      "version": 3,
+      "publishedAt": "2026-11-14T…"
+    }
+  ],
+  "meta": { "total": 4, "limit": 2, "nextCursor": "ZW50X…", "environment": "master" }
+}
+```
+
+Drafts, revisions and workspace-private data never appear. Endpoints, filters and errors are documented in [docs/API.md](docs/API.md).
+
+## Project structure
+
+```
+src/
+  app/
+    (auth)/                  login, register, forgot password
+    (dashboard)/             onboarding + /w/[workspaceSlug]/…
+    api/
+      auth/                  session + registration
+      v1/
+        content-types/       management API
+        entries/             CRUD + publish + revisions
+        assets/              multipart uploads
+        members/ api-keys/ environments/ audit-logs/ stats/ workspaces/
+        delivery/            public read-only API
+      files/                 local driver file serving
+  components/
+    ui/                      design-system primitives
+    dashboard/               shell, switcher, command menu
+    content-builder/         dynamic model builder
+    dynamic-form/            schema-driven fields + preview
+    rich-text-editor/        Tiptap
+    media-library/           pickers and library
+    entries/ users/ api-keys/ environments/ settings/
+  lib/
+    auth/ db/ firebase/ permissions/ validation/ api/ content/ storage/
+  repositories/              Firestore/local data access
+  services/                  business logic
+  schemas/                   Zod contracts
+  types/                     domain model
+firestore.rules  storage.rules  firestore.indexes.json  firebase.json
+docs/  scripts/  tests/
+```
+
+## Screens
+
+| | |
+| --- | --- |
+| ![Dashboard](docs/images/overview.jpg) | ![Entry editor](docs/images/entry-editor.jpg) |
+| Overview with live counts and activity | Dynamic entry form with drafting, publishing and history |
+| ![Model builder](docs/images/content-type-builder.jpg) | ![Sign in](docs/images/login.jpg) |
+| Field builder, validation and versioning | Editorial sign-in surface |
+
+## Design
+
+Ledger is intentionally editorial rather than “dashboard template”: warm paper, ink-black navigation, Instrument Serif display type, JetBrains Mono metadata, a vermilion accent, one-pixel rules and restrained motion. Components are built on Radix primitives in the shadcn/ui style, without pulling in a component library.
+
+## Status
+
+Phases 1–7 are implemented; Phase 8 is covered by unit/component tests, an end-to-end smoke suite and production build checks. Scheduled publishing, GraphQL, localisation, webhooks, approval workflows, live preview, custom roles and App Check are intentionally left as extension points. See [docs/PHASES.md](docs/PHASES.md).

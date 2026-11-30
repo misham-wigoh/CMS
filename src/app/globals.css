@@ -1,26 +1,363 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Avenir Next", "Avenir", var(--font-avenir-fallback), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Avenir Next", "Avenir", var(--font-avenir-fallback), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-paper: #f8f9fb;
+  --color-paper-deep: #eff1f5;
+  --color-surface: #ffffff;
+  --color-ink: #0f1419;
+  --color-ink-2: #1e2530;
+  --color-graphite: #3e4756;
+  --color-muted: #5c6676;
+  --color-faint: #7b8596;
+  --color-line: #e2e6ee;
+  --color-line-strong: #cbd2df;
+  --color-accent: #1d4ed8;
+  --color-accent-deep: #1e40af;
+  --color-accent-soft: #eff4ff;
+  --color-moss: #15803d;
+  --color-moss-soft: #ecfdf3;
+  --color-gold: #b45309;
+  --color-gold-soft: #fffbeb;
+  --color-danger: #dc2626;
+  --color-cream: #f8fafc;
+  --color-sidebar: #0b0f17;
+
+  --radius-card: 8px;
+  --radius-field: 6px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --font-size-base: 16px;
+  --line-height-base: 1.55;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #ffffff;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .paper-grid {
+    background-image:
+      linear-gradient(to right, rgba(15, 20, 25, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 20, 25, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(rgba(15, 20, 25, 0.12) 0.7px, transparent 0.7px);
+    background-size: 14px 14px;
+  }
+
+  .focus-ring {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  .focus-ring:focus-visible {
+    outline-color: var(--color-accent);
+  }
+
+  .enter {
+    animation: enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .enter-fast {
+    animation: enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-paper-deep) 25%,
+      color-mix(in srgb, var(--color-paper-deep) 55%, white) 37%,
+      var(--color-paper-deep) 63%
+    );
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* Editorial prose inside the rich text editor and previews. */
+.prose-editor {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-graphite);
+}
+.prose-editor p {
+  margin: 0 0 0.85em;
+}
+.prose-editor h2 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--color-ink);
+  margin: 1.4em 0 0.5em;
+}
+.prose-editor h3 {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin: 1.2em 0 0.4em;
+}
+.prose-editor blockquote {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 1rem;
+  margin: 1.2em 0;
+  color: var(--color-muted);
+  font-style: italic;
+}
+.prose-editor ul,
+.prose-editor ol {
+  padding-left: 1.3rem;
+  margin: 0.7em 0;
+}
+.prose-editor ul {
+  list-style: disc;
+}
+.prose-editor ol {
+  list-style: decimal;
+}
+.prose-editor a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-editor img {
+  border-radius: 6px;
+  max-width: 100%;
+  margin: 1em 0;
+}
+.prose-editor hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 1.6em 0;
+}
+.prose-editor table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 13px;
+}
+.prose-editor th,
+.prose-editor td {
+  border: 1px solid var(--color-line);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-editor th {
+  background: var(--color-paper-deep);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.prose-editor .tableWrapper {
+  overflow-x: auto;
+}
+.prose-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-editor ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.prose-editor ul[data-type="taskList"] li > label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  flex: 1;
+}
+.prose-editor ul[data-type="taskList"] input[type="checkbox"] {
+  margin-top: 0.35rem;
+  accent-color: var(--color-accent);
+}
+.prose-editor ul[data-type="taskList"] li[data-checked="true"] > label > span {
+  text-decoration: line-through;
+  color: var(--color-faint);
+}
+.ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid var(--color-line);
+  padding: 0.45rem 0.6rem;
+  position: relative;
+}
+.ProseMirror th {
+  background: var(--color-paper-deep);
+}
+.ProseMirror .selectedCell:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(217, 71, 28, 0.08);
+  pointer-events: none;
+}
+.ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+.ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.ProseMirror ul[data-type="taskList"] li > label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  flex: 1;
+}
+.prose-editor code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-paper-deep);
+  padding: 0.12em 0.35em;
+  border-radius: 3px;
+}
+
+/* Tiptap */
+.ProseMirror {
+  min-height: 240px;
+  outline: none;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--color-faint);
+  pointer-events: none;
+  height: 0;
+}
+.ProseMirror-focused {
+  outline: none;
+}
+
+/* Sonner */
+[data-sonner-toaster] {
+  font-family: var(--font-sans) !important;
+}
+[data-sonner-toast] {
+  border-radius: 6px !important;
+  border: 1px solid var(--color-line-strong) !important;
+  font-size: 13px !important;
 }

@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function member(workspaceId) {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid));
+    }
+
+    function role(workspaceId) {
+      return firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid)).data.role;
+    }
+
+    function canWrite(workspaceId) {
+      return member(workspaceId) && role(workspaceId) in ['owner', 'admin', 'editor'];
+    }
+
+    // Production uploads go through the Admin SDK route handler, which validates
+    // MIME type and size. These rules protect direct client access as a second
+    // line of defence and keep tenants isolated by path.
+    match /workspaces/{workspaceId}/{allPaths=**} {
+      allow read: if member(workspaceId);
+      allow write: if canWrite(workspaceId);
+      allow delete: if canWrite(workspaceId);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

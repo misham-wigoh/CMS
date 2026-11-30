@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The dashboard, management API and delivery API all access Firestore
+    // through the Admin SDK after their own authorization checks. Browser
+    // clients therefore get no collection access by default.
+    //
+    // These rules are deliberately restrictive: do not loosen them to make a
+    // client-side shortcut work. Add a server route instead.
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

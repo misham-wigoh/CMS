@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getPageWorkspaceContext } from "@/lib/auth/guard";
+import { getContentTypes } from "@/services/content-type.service";
+import { ContentTypeBuilder } from "@/components/content-builder/content-type-builder";
+
+export const metadata: Metadata = { title: "New content type" };
+
+export default async function NewContentTypePage({
+  params,
+}: {
+  params: Promise<{ workspaceSlug: string }>;
+}) {
+  const { workspaceSlug } = await params;
+  const ctx = await getPageWorkspaceContext(workspaceSlug);
+  if (ctx.role === "viewer" || ctx.role === "editor") notFound();
+  const contentTypes = await getContentTypes(ctx);
+
+  return (
+    <ContentTypeBuilder
+      workspaceSlug={workspaceSlug}
+      mode="create"
+      contentTypes={contentTypes.map((type) => ({
+        id: type.id,
+        name: type.name,
+        apiId: type.apiId,
+      }))}
+    />
+  );
+}

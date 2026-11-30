@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep the template committed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local demo data and generated previews
+.data/
+.shots/
+
+# Firebase emulator persistence
+.emulator-data/
+
+# Firebase CLI logs / failed export scratch directories
+firebase-debug.log
+firestore-debug.log
+.firebase/
+firebase-export-*
