@@ -1,12 +1,12 @@
 # Headless CMS Feature Roadmap & Platform Standards
 
-> Strategic roadmap, industry best-practice benchmarks, and prioritized architecture proposals for Ledger CMS.
+> Strategic roadmap, industry best-practice benchmarks, and prioritized architecture proposals for Wigoh CMS.
 
 ---
 
 ## 1. Executive Gap Analysis
 
-Ledger CMS currently implements foundational multi-tenant workspaces, dynamic content modeling, dynamic entry forms, Tiptap-powered rich text, revisions, published snapshots, and a public Delivery REST API. To achieve enterprise parity with established headless CMS platforms (Contentful, Strapi, Sanity, Payload CMS), the following architectural capabilities are planned.
+Wigoh CMS currently implements foundational multi-tenant workspaces, dynamic content modeling, dynamic entry forms, Tiptap-powered rich text, revisions, published snapshots, and a public Delivery REST API. To achieve enterprise parity with established headless CMS platforms (Contentful, Strapi, Sanity, Payload CMS), the following architectural capabilities are planned.
 
 ---
 
@@ -18,7 +18,7 @@ Ledger CMS currently implements foundational multi-tenant workspaces, dynamic co
    - **Target**: Trigger external HTTP requests on lifecycle events (`entry.publish`, `entry.unpublish`, `entry.delete`, `asset.upload`).
    - **Specification**:
      - Configurable target URL, secret token, and subscribed event types per environment.
-     - HMAC-SHA256 signature verification (`X-Ledger-Signature`).
+     - HMAC-SHA256 signature verification (`X-Wigoh-Signature`).
      - Asynchronous dispatcher with exponential backoff retries and execution log audit.
      - Integration target: Next.js On-Demand Incremental Static Regeneration (`revalidateTag`, `revalidatePath`), Vercel deploy hooks, Algolia/Meilisearch sync.
    - **Core Files to Modify**:
@@ -114,9 +114,9 @@ Ledger CMS currently implements foundational multi-tenant workspaces, dynamic co
 
 ---
 
-## 3. Best Practices Benchmark: Ledger CMS vs Industry Leaders
+## 3. Best Practices Benchmark: Wigoh CMS vs Industry Leaders
 
-| Feature / Standard | Contentful / Strapi / Sanity Standard | Ledger CMS Implementation Strategy |
+| Feature / Standard | Contentful / Strapi / Sanity Standard | Wigoh CMS Implementation Strategy |
 |---|---|---|
 | **Client Type Generation** | Automated CLI exports TypeScript types matching content models (`cf-content-types-generator`) | Implement an `npm run types:generate` script that introspects local/remote models and outputs strict `.d.ts` definitions. |
 | **Delivery Pagination** | Opaque cursor-based keyset pagination | Standardized opaque base64 cursor encoding `(publishedAt + id)` in [`/Users/deepak/Desktop/CMS/src/services/delivery.service.ts`](file:///Users/deepak/Desktop/CMS/src/services/delivery.service.ts). |

@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const hasSession = Boolean(request.cookies.get("ledger_session")?.value);
+  const hasSession = Boolean(request.cookies.get("wigoh_session")?.value);
 
   if (!hasSession && (pathname.startsWith("/w/") || pathname.startsWith("/onboarding"))) {
     const url = request.nextUrl.clone();

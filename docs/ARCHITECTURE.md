@@ -1,6 +1,6 @@
 # Architecture
 
-> Ledger is a multi-tenant headless CMS. The design optimises for **isolated tenants, safe publishing and a clean separation between business logic, data access and HTTP**. This document is the reference for how the system is put together and why.
+> Wigoh is a multi-tenant headless CMS. The design optimises for **isolated tenants, safe publishing and a clean separation between business logic, data access and HTTP**. This document is the reference for how the system is put together and why.
 
 ## A. Requirements analysis
 
@@ -234,7 +234,7 @@ Codes: `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLIC
    firebase: client SDK ID token → Admin verifyIdToken → createSessionCookie
 
 2. Cookie
-   ledger_session · HttpOnly · Secure (prod) · SameSite=Lax · Path=/ · 5 days
+   wigoh_session · HttpOnly · Secure (prod) · SameSite=Lax · Path=/ · 5 days
 
 3. Every management request
    cookie → getSessionUser() (HMAC or Admin verifySessionCookie(checkRevoked))

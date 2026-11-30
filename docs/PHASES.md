@@ -3,6 +3,10 @@
 Status at the time of writing. The product is functional end-to-end; the
 remaining items are explicit next steps rather than placeholders.
 
+> Naming: the product is now **Wigoh** (previously Ledger). The phase history
+> below is unchanged; see the rebrand notes in the [README](../README.md#rebrand-notes)
+> for the identifiers that moved and those deliberately kept for continuity.
+
 ## Phase 1 — Foundation · complete
 
 - [x] Next.js 16 App Router + TypeScript strict

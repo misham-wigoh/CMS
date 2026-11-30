@@ -3,9 +3,9 @@ interface Bucket {
   resetAt: number;
 }
 
-const globalStore = globalThis as unknown as { __ledgerRateLimits?: Map<string, Bucket> };
-if (!globalStore.__ledgerRateLimits) globalStore.__ledgerRateLimits = new Map();
-const buckets = globalStore.__ledgerRateLimits;
+const globalStore = globalThis as unknown as { __wigohRateLimits?: Map<string, Bucket> };
+if (!globalStore.__wigohRateLimits) globalStore.__wigohRateLimits = new Map();
+const buckets = globalStore.__wigohRateLimits;
 
 export interface RateLimitResult {
   allowed: boolean;

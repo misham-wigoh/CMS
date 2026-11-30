@@ -1,5 +1,5 @@
 /**
- * Consumer-side TypeScript interfaces for Ledger CMS Delivery API payloads.
+ * Consumer-side TypeScript interfaces for Wigoh CMS Delivery API payloads.
  *
  * Defines strongly-typed representations of resolved assets, rich text ASTs,
  * blog posts, authors, and Delivery API response envelopes.

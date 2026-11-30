@@ -14,6 +14,8 @@ process.env.CMS_DATA_DRIVER = "firebase";
 process.env.CMS_STORAGE_DRIVER = "local"; // Keeps demo image files local without needing storage emulator upload
 process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8081";
 process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099";
+// The Firebase project id stays `ledger-cms`: it is the live emulator/remote
+// project, so renaming it would orphan existing Auth users and Firestore data.
 process.env.FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "ledger-cms";
 process.env.CMS_API_KEY_PEPPER = process.env.CMS_API_KEY_PEPPER || "dev-only-api-key-pepper-change-me-in-production-91bd7e";
 
@@ -161,9 +163,9 @@ async function main() {
   const db = await getDatabase();
 
   // 1. Create or sync Users
-  const demo = await ensureAuthUser("usr_demo_admin", "demo@ledger.local", "Ada Lovelace");
-  const jonas = await ensureAuthUser("usr_jonas_reed", "jonas@ledger.local", "Jonas Reed");
-  const mira = await ensureAuthUser("usr_mira_chen", "mira@ledger.local", "Mira Chen");
+  const demo = await ensureAuthUser("usr_demo_admin", "demo@wigoh.local", "Ada Lovelace");
+  const jonas = await ensureAuthUser("usr_jonas_reed", "jonas@wigoh.local", "Jonas Reed");
+  const mira = await ensureAuthUser("usr_mira_chen", "mira@wigoh.local", "Mira Chen");
   console.log("✓ Firebase Auth & user records verified");
 
   // 2. Workspace: Northwind Studio
@@ -293,7 +295,7 @@ async function main() {
           "Ensure offline reproducibility without external vendor locking",
           "Protect boundaries with strict typing and runtime verification",
         ]),
-        p("By treating content as an immutable ledger of revisions, editorial teams gain confidence and agility."),
+        p("By treating content as an immutable record of revisions, editorial teams gain confidence and agility."),
       ),
     },
   });
@@ -341,7 +343,7 @@ async function main() {
   );
   await fs.writeFile(
     consumerEnvPath,
-    `LEDGER_CMS_BASE_URL=http://localhost:3000\nLEDGER_DELIVERY_API_KEY=${secret}\n`,
+    `WIGOH_CMS_BASE_URL=http://localhost:3000\nWIGOH_DELIVERY_API_KEY=${secret}\n`,
     "utf8",
   );
 

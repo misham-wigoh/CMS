@@ -19,21 +19,21 @@ describe("CMS Client Configuration & Requests", () => {
   });
 
   it("TC-CLI-01: resolves default base URL and trims trailing slashes", () => {
-    delete process.env.LEDGER_CMS_BASE_URL;
+    delete process.env.WIGOH_CMS_BASE_URL;
     expect(getCmsBaseUrl()).toBe("http://localhost:3000");
 
-    process.env.LEDGER_CMS_BASE_URL = "https://cms.example.com///";
+    process.env.WIGOH_CMS_BASE_URL = "https://cms.example.com///";
     expect(getCmsBaseUrl()).toBe("https://cms.example.com");
   });
 
   it("TC-CLI-02: extracts API key from environment variable", () => {
-    process.env.LEDGER_DELIVERY_API_KEY = "test_delivery_token_123";
+    process.env.WIGOH_DELIVERY_API_KEY = "test_delivery_token_123";
     expect(getDeliveryApiKey()).toBe("test_delivery_token_123");
   });
 
   it("TC-CLI-03: formats headers and queries in fetchBlogPosts", async () => {
-    process.env.LEDGER_DELIVERY_API_KEY = "test_key";
-    process.env.LEDGER_CMS_BASE_URL = "http://localhost:3000";
+    process.env.WIGOH_DELIVERY_API_KEY = "test_key";
+    process.env.WIGOH_CMS_BASE_URL = "http://localhost:3000";
 
     const mockResponse = {
       data: [],
@@ -56,8 +56,8 @@ describe("CMS Client Configuration & Requests", () => {
   });
 
   it("TC-CLI-04: encodes slugs and handles 404 gracefully", async () => {
-    process.env.LEDGER_DELIVERY_API_KEY = "test_key";
-    process.env.LEDGER_CMS_BASE_URL = "http://localhost:3000";
+    process.env.WIGOH_DELIVERY_API_KEY = "test_key";
+    process.env.WIGOH_CMS_BASE_URL = "http://localhost:3000";
 
     const mockFetch = vi.fn().mockResolvedValue({
       ok: false,
@@ -76,9 +76,9 @@ describe("CMS Client Configuration & Requests", () => {
   });
 
   it("TC-CLI-06: throws actionable error when API key is missing", async () => {
-    delete process.env.LEDGER_DELIVERY_API_KEY;
+    delete process.env.WIGOH_DELIVERY_API_KEY;
     vi.spyOn(fs, "existsSync").mockReturnValue(false);
 
-    await expect(fetchBlogPosts()).rejects.toThrow(/Missing LEDGER_DELIVERY_API_KEY/);
+    await expect(fetchBlogPosts()).rejects.toThrow(/Missing WIGOH_DELIVERY_API_KEY/);
   });
 });

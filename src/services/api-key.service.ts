@@ -21,7 +21,7 @@ function pepper(): string {
     if (process.env.NODE_ENV === "production") {
       throw new Error("CMS_API_KEY_PEPPER must be set in production");
     }
-    return "ledger-local-development-api-pepper";
+    return "wigoh-local-development-api-pepper";
   }
   return value;
 }

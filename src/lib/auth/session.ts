@@ -6,7 +6,7 @@ import { getDataDriver } from "@/lib/firebase/config";
 import { getDatabase, paths, type UserRecord } from "@/lib/db";
 import type { User } from "@/types";
 
-export const SESSION_COOKIE = "ledger_session";
+export const SESSION_COOKIE = "wigoh_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 5; // 5 days
 
 function sessionSecret(): string {
@@ -15,7 +15,7 @@ function sessionSecret(): string {
     if (process.env.NODE_ENV === "production") {
       throw new Error("CMS_SESSION_SECRET must be set to at least 24 characters in production");
     }
-    return "ledger-local-development-session-secret";
+    return "wigoh-local-development-session-secret";
   }
   return secret;
 }

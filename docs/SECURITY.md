@@ -93,7 +93,7 @@ Firebase Admin bypasses Security Rules. Therefore:
 ### 10. Observability
 
 - Workspace audit log for every significant action, with actor and metadata.
-- Server errors are logged (`[ledger] unhandled error`) but not exposed.
+- Server errors are logged (`[wigoh] unhandled error`) but not exposed.
 - `lastUsedAt` on keys supports spotting stale credentials.
 
 ## Production checklist

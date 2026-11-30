@@ -1,6 +1,6 @@
 # Living Test Catalog — Sample Consumer App
 
-Specification of test suites validating client utilities, API communication, and ProseMirror rich-text rendering for the Ledger CMS sample consumer application.
+Specification of test suites validating client utilities, API communication, and ProseMirror rich-text rendering for the Wigoh CMS sample consumer application.
 
 ---
 
@@ -21,7 +21,7 @@ Specification of test suites validating client utilities, API communication, and
 
 ### Suite: `tests/lib/cms-client.test.ts`
 - **TC-CLI-01**: Resolves base URL with fallback to `http://localhost:3000` and strips trailing slashes.
-- **TC-CLI-02**: `getDeliveryApiKey()` extracts API key from `process.env.LEDGER_DELIVERY_API_KEY`.
+- **TC-CLI-02**: `getDeliveryApiKey()` extracts API key from `process.env.WIGOH_DELIVERY_API_KEY`.
 - **TC-CLI-03**: `fetchBlogPosts()` attaches `Authorization: Bearer <key>` and encodes limit/cursor/include query parameters.
 - **TC-CLI-04**: `fetchBlogPostBySlug()` properly URI-encodes special characters in slugs.
 - **TC-CLI-05**: Returns `null` on 404 responses instead of throwing uncaught exceptions.

@@ -122,7 +122,7 @@ export function EntryEditor({
   const baseline = saved?.fields ?? defaultFieldValues(contentType);
   const dirty = JSON.stringify(values) !== JSON.stringify(baseline);
 
-  const draftKey = `ledger:draft:${actor.id}:${workspace.id}:${environment.id}:${contentType.id}:${saved?.id ?? "new"}`;
+  const draftKey = `wigoh:draft:${actor.id}:${workspace.id}:${environment.id}:${contentType.id}:${saved?.id ?? "new"}`;
   const {
     pendingDraft,
     restore: restoreDraft,

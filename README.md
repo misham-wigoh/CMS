@@ -1,4 +1,4 @@
-# Ledger — a multi-tenant headless CMS
+# Wigoh — a multi-tenant headless CMS
 
 A production-oriented, Contentful-inspired headless CMS built with **Next.js 16, TypeScript, Firebase and Tailwind CSS**. Multiple organisations share one application while their content, media, members and API keys stay completely isolated.
 
@@ -27,18 +27,17 @@ A production-oriented, Contentful-inspired headless CMS built with **Next.js 16,
 
 ```bash
 npm install
-npm run emulators   # imports ../.ledger-emulator-data and exports on exit
+npm run emulators   # imports .emulator-data and exports on exit
 npm run dev
 ```
 
 Open <http://localhost:3000> and sign in with the account in the Auth emulator
 (`misham@wigoh.ai` in this workspace). Emulator UI: <http://127.0.0.1:4000>.
 
-The emulator data lives in `../.ledger-emulator-data/` — outside the Next project
-so dev-server file watching does not loop on emulator logs and exports. Always
-start it with `npm run emulators`, not plain `firebase emulators:start`, or the
-workspace will be empty on the next boot. The command runs Firebase from the
-parent directory so `firebase-debug.log` is not written inside the Next watcher.
+The emulator persists to `.emulator-data/` in the project root (ignored by Git).
+Always start it with `npm run emulators`, not plain `firebase emulators:start`,
+or the workspace will not be restored on the next boot. The script imports the
+previous export when one exists and writes a fresh export on exit.
 
 ### Option B — run without Firebase
 
@@ -48,7 +47,7 @@ npm run seed        # destructive: resets .data/ and creates a demo
 npm run dev
 ```
 
-Demo login: `demo@ledger.local` / `demo1234`.
+Demo login: `demo@wigoh.local` / `demo1234`.
 
 > Never point `npm run seed` at a Firebase project. It only targets the local
 > file driver.
@@ -192,7 +191,37 @@ docs/  scripts/  tests/
 
 ## Design
 
-Ledger is intentionally editorial rather than “dashboard template”: warm paper, ink-black navigation, Instrument Serif display type, JetBrains Mono metadata, a vermilion accent, one-pixel rules and restrained motion. Components are built on Radix primitives in the shadcn/ui style, without pulling in a component library.
+Wigoh is intentionally editorial rather than “dashboard template”: warm paper, ink-black navigation, Instrument Serif display type, JetBrains Mono metadata, a vermilion accent, one-pixel rules and restrained motion. Components are built on Radix primitives in the shadcn/ui style, without pulling in a component library.
+
+## Rebrand notes
+
+The product was renamed **Ledger → Wigoh** (November 2026). The rename covers the dashboard and marketing page, the demo content, the sample consumer app, scripts, source comments and all documentation. What changed:
+
+| Area | Now |
+| --- | --- |
+| Product name and UI copy | **Wigoh CMS** |
+| npm package | `wigoh-cms` |
+| Session / workspace / environment cookies | `wigoh_session`, `wigoh_workspace`, `wigoh_env` |
+| Local draft recovery keys | `wigoh:draft:…` |
+| Demo accounts | `demo@wigoh.local`, `jonas@wigoh.local`, `mira@wigoh.local` (password `demo1234`) |
+| Sample app env vars | `WIGOH_CMS_BASE_URL`, `WIGOH_DELIVERY_API_KEY` |
+| Brand component | `WigohMark` (in `src/components/brand/wordmark.tsx`) |
+| Server log prefix | `[wigoh]` |
+
+Intentionally unchanged so existing environments keep working:
+
+- The Firebase project id, Auth domain and Storage bucket (`.firebaserc`, `.env.local`, emulator commands) still point at the existing project.
+- `CMS_*` server settings and the delivery key prefix `lgr_` are unchanged. Rotate keys rather than renaming the prefix.
+- Generated files — `firebase-debug.log`, `.next/`, `tsconfig.tsbuildinfo` — were left untouched.
+
+After pulling this change, re-seed so the demo accounts use the new domain:
+
+```bash
+npm run seed            # local file driver
+npm run seed:emulator   # Firebase emulator
+```
+
+Existing sessions, workspace/environment cookies and local drafts are invalidated by the new names; signing in again recreates them. Local delivery keys minted with the development fallback pepper are also invalidated — re-seeding writes a fresh key. The sample consumer app needs its `.env.local` updated to the `WIGOH_*` variable names.
 
 ## Status
 

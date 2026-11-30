@@ -5,7 +5,7 @@ import { BookOpen } from "lucide-react";
  * Top navigation bar for the sample consumer application.
  *
  * Provides persistent header links, brand identification, and a status badge
- * indicating connection to the Ledger CMS Delivery API.
+ * indicating connection to the Wigoh CMS Delivery API.
  */
 export function Navbar() {
   return (
@@ -15,7 +15,7 @@ export function Navbar() {
           <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
             <BookOpen className="w-5 h-5" />
           </span>
-          <span className="tracking-tight text-lg">Ledger Reader</span>
+          <span className="tracking-tight text-lg">Wigoh Reader</span>
         </Link>
         <div className="flex items-center gap-4 text-sm text-gray-600">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">

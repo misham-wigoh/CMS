@@ -15,8 +15,8 @@ import { canAccessEnvironment, hasPermission, type Permission } from "@/lib/perm
 import type { Environment, Role, User, Workspace, WorkspaceMember } from "@/types";
 import { AppError } from "@/lib/errors";
 
-export const WORKSPACE_COOKIE = "ledger_workspace";
-export const ENVIRONMENT_COOKIE = "ledger_env";
+export const WORKSPACE_COOKIE = "wigoh_workspace";
+export const ENVIRONMENT_COOKIE = "wigoh_env";
 
 export interface WorkspaceContext {
   actor: User;

@@ -92,7 +92,7 @@ export function errorResponse(error: unknown): NextResponse {
   }
 
   // Never leak stack traces or infrastructure details to clients.
-  console.error("[ledger] unhandled error", error);
+  console.error("[wigoh] unhandled error", error);
   return NextResponse.json(
     { error: { code: "INTERNAL", message: "An unexpected error occurred" } },
     { status: 500 },

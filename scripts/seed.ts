@@ -3,7 +3,7 @@
  *
  *   npm run seed
  *
- * Demo login: demo@ledger.local / demo1234
+ * Demo login: demo@wigoh.local / demo1234
  * The generated delivery API key is written to .data/demo-api-key.txt.
  */
 import { promises as fs } from "node:fs";
@@ -134,7 +134,7 @@ async function main() {
   const demoRecord = {
     id: newId("usr"),
     name: "Ada Lovelace",
-    email: "demo@ledger.local",
+    email: "demo@wigoh.local",
     photoURL: null,
     createdAt: daysAgo(64),
     updatedAt: timestamp,
@@ -143,7 +143,7 @@ async function main() {
   const jonasRecord = {
     id: newId("usr"),
     name: "Jonas Reed",
-    email: "jonas@ledger.local",
+    email: "jonas@wigoh.local",
     photoURL: null,
     createdAt: daysAgo(58),
     updatedAt: timestamp,
@@ -152,7 +152,7 @@ async function main() {
   const miraRecord = {
     id: newId("usr"),
     name: "Mira Chen",
-    email: "mira@ledger.local",
+    email: "mira@wigoh.local",
     photoURL: null,
     createdAt: daysAgo(42),
     updatedAt: timestamp,
@@ -631,8 +631,8 @@ async function main() {
       ),
     },
     {
-      name: "The Ledger Poster",
-      slug: "the-ledger-poster",
+      name: "The Wigoh Poster",
+      slug: "the-wigoh-poster",
       price: 42,
       image: productImages[1],
       availability: "pre-order",
@@ -850,10 +850,10 @@ async function main() {
 
   const entries = await listEntries(northwind.id, "master", { limit: 100 });
   console.log("");
-  console.log("  Ledger demo ready");
+  console.log("  Wigoh demo ready");
   console.log("  ─────────────────────────────────────────────");
   console.log("  URL        http://localhost:3000");
-  console.log("  Email      demo@ledger.local");
+  console.log("  Email      demo@wigoh.local");
   console.log("  Password   demo1234");
   console.log("  Workspaces Northwind Studio, Hearth & Field");
   console.log("  Entries    " + entries.items.length + " in Northwind / master");

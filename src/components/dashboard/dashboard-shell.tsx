@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Wordmark, LedgerMark } from "@/components/brand/wordmark";
+import { Wordmark, WigohMark } from "@/components/brand/wordmark";
 import { Button } from "@/components/ui/button";
 import { Avatar, Kbd } from "@/components/ui/feedback";
 import {
@@ -143,7 +143,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 className="text-cream/75 data-[highlighted]:bg-cream/10 data-[highlighted]:text-cream"
                 onSelect={() => void switchWorkspace(item)}
               >
-                <LedgerMark tone="cream" className="size-3.5" />
+                <WigohMark tone="cream" className="size-3.5" />
                 <span className="flex-1 truncate">{item.name}</span>
                 {item.id === workspace.id ? (
                   <span className="mono text-[8px] uppercase tracking-[0.1em] text-accent">Current</span>

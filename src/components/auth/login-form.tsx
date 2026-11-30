@@ -19,7 +19,7 @@ export function LoginForm({
   next?: string;
 }) {
   const router = useRouter();
-  const [email, setEmail] = useState(mode === "local" ? "demo@ledger.local" : "");
+  const [email, setEmail] = useState(mode === "local" ? "demo@wigoh.local" : "");
   const [password, setPassword] = useState(mode === "local" ? "demo1234" : "");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,9 +127,9 @@ export function LoginForm({
           <button
             type="button"
             onClick={() => {
-              setEmail("demo@ledger.local");
+              setEmail("demo@wigoh.local");
               setPassword("demo1234");
-              void signIn("demo@ledger.local", "demo1234");
+              void signIn("demo@wigoh.local", "demo1234");
             }}
             disabled={loading}
             className="group flex w-full items-center justify-between rounded-[5px] border border-line-strong bg-surface px-3 py-2.5 text-left transition-colors hover:border-ink/30"
@@ -137,7 +137,7 @@ export function LoginForm({
             <span>
               <span className="block text-[12px] font-medium text-ink">Open the demo workspace</span>
               <span className="mono mt-0.5 block text-[9.5px] text-muted">
-                demo@ledger.local · demo1234
+                demo@wigoh.local · demo1234
               </span>
             </span>
             <span className="mono text-[9px] uppercase tracking-[0.12em] text-accent">Enter →</span>

@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   }
 
   return {
-    title: `${post.fields.title} | Ledger Journal`,
+    title: `${post.fields.title} | Wigoh Journal`,
     description: post.fields.excerpt,
     openGraph: {
       title: post.fields.title,

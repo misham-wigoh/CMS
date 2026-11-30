@@ -1,6 +1,6 @@
-# Sample Next.js Consumer App for Ledger CMS
+# Sample Next.js Consumer App for Wigoh CMS
 
-A clean, production-ready Next.js 16 consumer application that fetches and renders published content from **Ledger Headless CMS** via its read-only Delivery API.
+A clean, production-ready Next.js 16 consumer application that fetches and renders published content from **Wigoh Headless CMS** via its read-only Delivery API.
 
 ---
 
@@ -45,7 +45,7 @@ A clean, production-ready Next.js 16 consumer application that fetches and rende
 
 ## Quick Start Guide
 
-### Step 1: Start the Ledger CMS Backend
+### Step 1: Start the Wigoh CMS Backend
 
 In the root CMS directory:
 
@@ -92,8 +92,12 @@ Open your browser at `http://localhost:3001` to view the rendered blog.
 
 | Variable | Description | Default |
 |---|---|---|
-| `LEDGER_CMS_BASE_URL` | Base URL of your Ledger CMS instance | `http://localhost:3000` |
-| `LEDGER_DELIVERY_API_KEY` | Read-only delivery key from CMS (Dashboard &gt; API Keys) | Falls back to `.data/demo-api-key.txt` |
+| `WIGOH_CMS_BASE_URL` | Base URL of your Wigoh CMS instance | `http://localhost:3000` |
+| `WIGOH_DELIVERY_API_KEY` | Read-only delivery key from CMS (Dashboard &gt; API Keys) | Falls back to `.data/demo-api-key.txt` |
+
+> The variables were renamed along with the product. If you already have a
+> `.env.local`, copy the values into the new `WIGOH_*` names — the client no
+> longer reads the old prefix.
 
 ---
 

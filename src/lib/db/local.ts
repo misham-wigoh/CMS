@@ -271,13 +271,13 @@ class LocalDatabase implements Database {
   }
 }
 
-const globalForDb = globalThis as unknown as { __ledgerLocalDb?: LocalDatabase };
+const globalForDb = globalThis as unknown as { __wigohLocalDb?: LocalDatabase };
 
 export function createLocalDatabase(): Database {
-  if (!globalForDb.__ledgerLocalDb) {
-    globalForDb.__ledgerLocalDb = new LocalDatabase();
+  if (!globalForDb.__wigohLocalDb) {
+    globalForDb.__wigohLocalDb = new LocalDatabase();
   }
-  return globalForDb.__ledgerLocalDb;
+  return globalForDb.__wigohLocalDb;
 }
 
 export const localDbFile = DATA_FILE;

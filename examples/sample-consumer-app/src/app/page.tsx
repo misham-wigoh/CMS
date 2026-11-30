@@ -10,7 +10,7 @@ export const revalidate = 60;
 /**
  * Blog Index Page (RSC)
  *
- * Fetches published blog entries from the Ledger CMS Delivery API, handles error states
+ * Fetches published blog entries from the Wigoh CMS Delivery API, handles error states
  * with setup guidance, and renders responsive article cards.
  */
 export default async function HomePage() {
@@ -44,7 +44,7 @@ export default async function HomePage() {
               <code className="bg-gray-100 px-1 py-0.5 rounded">.env.local</code>:
             </p>
             <div className="p-2 rounded bg-gray-900 text-gray-200">
-              LEDGER_DELIVERY_API_KEY=your_key_here
+              WIGOH_DELIVERY_API_KEY=your_key_here
             </div>
           </div>
         </div>
@@ -67,11 +67,11 @@ export default async function HomePage() {
       {/* Hero Header */}
       <section className="text-center py-8 sm:py-12 border-b border-gray-200/80">
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-gray-900">
-          The Ledger Journal
+          The Wigoh Journal
         </h1>
         <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
           Insights on product design, engineering, and architecture delivered directly from
-          Ledger Headless CMS.
+          Wigoh Headless CMS.
         </p>
       </section>
 
@@ -95,7 +95,7 @@ export default async function HomePage() {
           <RefreshCw className="w-8 h-8 mx-auto text-gray-400 animate-spin" />
           <h3 className="mt-4 text-lg font-semibold text-gray-900">No published posts found</h3>
           <p className="mt-2 text-sm text-gray-500 max-w-md mx-auto">
-            Ensure you have published at least one blog post in the Ledger CMS dashboard, or run{" "}
+            Ensure you have published at least one blog post in the Wigoh CMS dashboard, or run{" "}
             <code className="bg-gray-100 px-1 py-0.5 rounded font-mono text-xs">npm run seed</code>{" "}
             in the CMS repository root.
           </p>

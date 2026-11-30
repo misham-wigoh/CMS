@@ -6,8 +6,8 @@ import "./globals.css";
  * Metadata configuration for the consumer sample app.
  */
 export const metadata: Metadata = {
-  title: "Ledger Consumer Sample Blog",
-  description: "Next.js consumer application reading content from Ledger CMS Delivery API",
+  title: "Wigoh Consumer Sample Blog",
+  description: "Next.js consumer application reading content from Wigoh CMS Delivery API",
 };
 
 /**
@@ -28,7 +28,7 @@ export default function RootLayout({
         </main>
         <footer className="border-t border-gray-200 bg-white py-6 mt-12 text-center text-xs text-gray-500">
           <div className="max-w-5xl mx-auto px-4">
-            Powered by Ledger Headless CMS &bull; Delivery API Consumer
+            Powered by Wigoh Headless CMS &bull; Delivery API Consumer
           </div>
         </footer>
       </body>

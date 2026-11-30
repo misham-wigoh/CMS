@@ -1,5 +1,5 @@
 /**
- * Domain model for Ledger CMS.
+ * Domain model for Wigoh CMS.
  *
  * All timestamps are ISO-8601 UTC strings. This keeps documents portable between
  * Firestore and the local development driver, and avoids Timestamp objects

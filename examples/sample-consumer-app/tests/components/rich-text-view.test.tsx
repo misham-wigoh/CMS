@@ -19,13 +19,13 @@ describe("RichTextView Component Rendering", () => {
       content: [
         {
           type: "paragraph",
-          content: [{ type: "text", text: "Welcome to Ledger CMS consumer application." }],
+          content: [{ type: "text", text: "Welcome to Wigoh CMS consumer application." }],
         },
       ],
     };
 
     const html = renderToStaticMarkup(<RichTextView doc={doc} />);
-    expect(html).toContain("<p class=\"mb-5 leading-relaxed text-gray-700 text-lg\">Welcome to Ledger CMS consumer application.</p>");
+    expect(html).toContain("<p class=\"mb-5 leading-relaxed text-gray-700 text-lg\">Welcome to Wigoh CMS consumer application.</p>");
   });
 
   it("TC-RTV-03: renders semantic headings matching level attribute", () => {

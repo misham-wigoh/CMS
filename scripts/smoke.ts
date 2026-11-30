@@ -27,7 +27,7 @@ function record(check: string, ok: boolean, detail?: string) {
 
 function cookieFrom(response: Response): string {
   const cookies = response.headers.getSetCookie?.() ?? [];
-  const session = cookies.find((cookie) => cookie.startsWith("ledger_session="));
+  const session = cookies.find((cookie) => cookie.startsWith("wigoh_session="));
   if (!session) throw new Error("No session cookie returned");
   const value = session.split(";")[0];
   if (!/HttpOnly/i.test(session)) record("session cookie is HttpOnly", false, session);
@@ -70,7 +70,7 @@ async function main() {
     record("unauthenticated management API is rejected", response.status === 401, `HTTP ${response.status}`);
   }
 
-  const demoCookie = await login("demo@ledger.local", "demo1234");
+  const demoCookie = await login("demo@wigoh.local", "demo1234");
   record("demo login succeeds", true);
 
   const workspacesResponse = await request("/api/v1/workspaces", { cookie: demoCookie });
@@ -306,7 +306,7 @@ async function main() {
   }
 
   // Role enforcement with a viewer in the same workspace.
-  const miraCookie = await login("mira@ledger.local", "demo1234");
+  const miraCookie = await login("mira@wigoh.local", "demo1234");
   const viewerCreate = await request("/api/v1/content-types", {
     cookie: miraCookie,
     method: "POST",
@@ -316,7 +316,7 @@ async function main() {
   record("viewer cannot create content types", viewerCreate.status === 403, `HTTP ${viewerCreate.status}`);
 
   // Editor cannot manage API keys.
-  const jonasCookie = await login("jonas@ledger.local", "demo1234");
+  const jonasCookie = await login("jonas@wigoh.local", "demo1234");
   const editorKeys = await request("/api/v1/api-keys", {
     cookie: jonasCookie,
     headers: workspaceHeaders,

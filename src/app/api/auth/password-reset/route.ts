@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const { email } = await parseJson(request, schema);
     if (getDataDriver() === "local") {
       const user = await findUserByEmail(email);
-      if (user) console.info(`[ledger] password reset requested for ${email} (local mode)`);
+      if (user) console.info(`[wigoh] password reset requested for ${email} (local mode)`);
     }
     return NextResponse.json({
       data: { ok: true, message: "If an account exists, a reset link has been sent." },

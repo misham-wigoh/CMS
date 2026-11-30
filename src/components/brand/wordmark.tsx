@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export function LedgerMark({ className, tone = "ink" }: { className?: string; tone?: "ink" | "cream" }) {
+export function WigohMark({ className, tone = "ink" }: { className?: string; tone?: "ink" | "cream" }) {
   const stroke = tone === "cream" ? "var(--color-cream)" : "var(--color-ink)";
   return (
     <svg
@@ -48,7 +48,7 @@ export function Wordmark({
       className={cn("group inline-flex items-center gap-2.5", className)}
       aria-label="WIGOH home"
     >
-      <LedgerMark tone={tone} className="size-[22px] transition-transform duration-300 group-hover:-rotate-3" />
+      <WigohMark tone={tone} className="size-[22px] transition-transform duration-300 group-hover:-rotate-3" />
       <span className="flex items-baseline gap-2">
         <span
           className={cn(

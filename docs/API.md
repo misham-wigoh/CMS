@@ -52,12 +52,12 @@ Cursors are opaque strings returned in `meta.nextCursor`. Send them back as `?cu
 POST /api/auth/session
 Content-Type: application/json
 
-{ "email": "demo@ledger.local", "password": "demo1234" }
+{ "email": "demo@wigoh.local", "password": "demo1234" }
 ```
 
 Local mode verifies the password and signs an HMAC token. Firebase mode accepts `{ "idToken": "…" }` from the client SDK and exchanges it for a session cookie via the Admin SDK.
 
-Cookie: `ledger_session`, `HttpOnly`, `SameSite=Lax`, `Secure` in production, 5 days.
+Cookie: `wigoh_session`, `HttpOnly`, `SameSite=Lax`, `Secure` in production, 5 days.
 
 ```http
 GET    /api/auth/session   # current user + workspaces
