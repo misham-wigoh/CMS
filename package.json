@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "tsx scripts/seed.ts",
+    "seed:emulator": "tsx scripts/seed-emulator.ts",
     "smoke": "tsx scripts/smoke.ts",
     "emulators": "if [ -f .emulator-data/firebase-export-metadata.json ]; then firebase emulators:start --project ledger-cms --import .emulator-data --export-on-exit .emulator-data; else firebase emulators:start --project ledger-cms --export-on-exit .emulator-data; fi",
     "emulators:export": "firebase emulators:export .emulator-data --force"

@@ -1,3 +1,6 @@
+Use this global skill to follow best react code practices and write clean code always use this: `vercel-react-best-practices`
+
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
