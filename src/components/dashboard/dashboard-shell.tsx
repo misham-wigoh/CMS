@@ -10,8 +10,8 @@ import {
   CircleUser,
   FileText,
   FolderOpen,
-  LayoutDashboard,
   Layers,
+  LayoutDashboard,
   LogOut,
   Menu,
   Plus,
@@ -59,10 +59,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     { label: "Content Types", href: `${base}/content-types`, icon: Blocks, index: "02" },
     { label: "Entries", href: `${base}/entries`, icon: FileText, index: "03" },
     { label: "Media Library", href: `${base}/assets`, icon: FolderOpen, index: "04" },
-    { label: "Users & Permissions", href: `${base}/users`, icon: CircleUser, index: "05", permission: "members.read" },
-    { label: "Environments", href: `${base}/environments`, icon: Layers, index: "06", permission: "environments.read" },
-    { label: "Activity Logs", href: `${base}/activity`, icon: Activity, index: "07", permission: "audit.read" },
-    { label: "Settings", href: `${base}/settings`, icon: Settings, index: "08" },
+    { label: "Settings", href: `${base}/settings`, icon: Settings, index: "05" },
   ];
 
   useEffect(() => {
@@ -387,7 +384,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   <CircleUser />
                   Profile & settings
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => router.push(`${base}/activity`)}>
+                <DropdownMenuItem onSelect={() => router.push(`${base}/settings?tab=activity`)}>
                   <Activity />
                   Activity log
                 </DropdownMenuItem>

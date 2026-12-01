@@ -16,13 +16,19 @@ import { hasPermission } from "@/lib/permissions";
 import { formatDate } from "@/lib/utils";
 import type { Environment } from "@/types";
 
-interface EnvironmentWithStats {
+export interface EnvironmentWithStats {
   environment: Environment;
   contentTypes: number;
   entries: number;
 }
 
-export function EnvironmentsManager({ environments }: { environments: EnvironmentWithStats[] }) {
+export function EnvironmentsManager({
+  environments,
+  embedded = false,
+}: {
+  environments: EnvironmentWithStats[];
+  embedded?: boolean;
+}) {
   const router = useRouter();
   const api = useApi();
   const { role, environment: current } = useWorkspace();
@@ -64,29 +70,46 @@ export function EnvironmentsManager({ environments }: { environments: Environmen
 
   return (
     <div className="enter space-y-6">
-      <PageHeader
-        eyebrow="Environments"
-        title="Environments"
-        description="Each environment has its own content types and entries. Master is the default; keys are scoped to exactly one environment."
-        actions={
-          canCreate ? (
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface px-4 py-3">
+          <div>
+            <p className="eyebrow text-faint">Environments</p>
+            <p className="mt-0.5 text-[11.5px] text-muted">
+              {environments.length} environments · current: {current.name}. Each has isolated content types and entries.
+            </p>
+          </div>
+          {canCreate ? (
             <Button size="md" onClick={() => setCreateOpen(true)}>
               <Plus />
               New environment
             </Button>
-          ) : null
-        }
-        meta={
-          <>
-            <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
-              {environments.length} environments
-            </span>
-            <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
-              current · {current.name}
-            </span>
-          </>
-        }
-      />
+          ) : null}
+        </div>
+      ) : (
+        <PageHeader
+          eyebrow="Environments"
+          title="Environments"
+          description="Each environment has its own content types and entries. Master is the default; keys are scoped to exactly one environment."
+          actions={
+            canCreate ? (
+              <Button size="md" onClick={() => setCreateOpen(true)}>
+                <Plus />
+                New environment
+              </Button>
+            ) : null
+          }
+          meta={
+            <>
+              <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
+                {environments.length} environments
+              </span>
+              <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
+                current · {current.name}
+              </span>
+            </>
+          }
+        />
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {environments.map(({ environment, contentTypes, entries }) => {

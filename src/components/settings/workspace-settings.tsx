@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Database, HardDrive, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { Activity, CircleUser, Database, HardDrive, Layers, Settings, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -12,13 +12,24 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Spinner } from "@/components/ui/feedback";
 import { useApi, useWorkspace } from "@/components/dashboard/workspace-provider";
 import { DeliveryApiCard } from "@/components/settings/delivery-api-card";
+import { ActivityLogView } from "@/components/settings/activity-log-view";
+import { MembersTable } from "@/components/users/members-table";
+import { EnvironmentsManager, type EnvironmentWithStats } from "@/components/environments/environments-manager";
 import { hasPermission } from "@/lib/permissions";
-import { formatDate, getErrorMessage, slugify } from "@/lib/utils";
-import type { Environment, Role } from "@/types";
+import { cn, formatDate, getErrorMessage, slugify } from "@/lib/utils";
+import type { AuditLog, Environment, Role, WorkspaceMember } from "@/types";
+
+type SettingsTab = "general" | "users" | "environments" | "activity";
 
 export function WorkspaceSettings({
   workspace,
   environments,
+  environmentsWithStats,
+  members,
+  auditLogs,
+  auditNextCursor,
+  hasAuditCursor,
+  initialTab,
   contentTypesByEnvironment,
   baseUrl,
   memberCount,
@@ -31,6 +42,12 @@ export function WorkspaceSettings({
 }: {
   workspace: { id: string; name: string; slug: string; ownerId: string; createdAt: string };
   environments: Environment[];
+  environmentsWithStats: EnvironmentWithStats[];
+  members: WorkspaceMember[];
+  auditLogs: AuditLog[];
+  auditNextCursor: string | null;
+  hasAuditCursor: boolean;
+  initialTab?: string;
   contentTypesByEnvironment: Record<string, { apiId: string; name: string }[]>;
   baseUrl: string;
   memberCount: number;
@@ -44,6 +61,23 @@ export function WorkspaceSettings({
   const router = useRouter();
   const api = useApi();
   const { workspace: contextWorkspace } = useWorkspace();
+
+  const canReadMembers = hasPermission(role, "members.read");
+  const canReadEnvs = hasPermission(role, "environments.read");
+  const canReadAudit = hasPermission(role, "audit.read");
+
+  const tabs: Array<{ id: SettingsTab; label: string; icon: typeof Settings; visible: boolean }> = [
+    { id: "general", label: "General", icon: Settings, visible: true },
+    { id: "users", label: "Users & Permissions", icon: CircleUser, visible: canReadMembers },
+    { id: "environments", label: "Environments", icon: Layers, visible: canReadEnvs },
+    { id: "activity", label: "Activity Logs", icon: Activity, visible: canReadAudit },
+  ];
+  const visibleTabs = tabs.filter((t) => t.visible);
+
+  const resolvedInitialTab: SettingsTab =
+    visibleTabs.some((t) => t.id === initialTab) ? (initialTab as SettingsTab) : "general";
+
+  const [activeTab, setActiveTab] = useState<SettingsTab>(resolvedInitialTab);
   const [name, setName] = useState(workspace.name);
   const [slug, setSlug] = useState(workspace.slug);
   const [profileName, setProfileName] = useState(actorName);
@@ -102,7 +136,7 @@ export function WorkspaceSettings({
       <PageHeader
         eyebrow="Settings"
         title="Workspace & account"
-        description="Identity, environment context and the irreversible actions. Changes are audited."
+        description="Identity, team permissions, environments, activity logs and delivery endpoints."
         meta={
           <>
             <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
@@ -118,7 +152,63 @@ export function WorkspaceSettings({
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <nav
+        aria-label="Settings sections"
+        className="flex flex-wrap gap-1 border-b border-line pb-3"
+      >
+        {visibleTabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(tab.id);
+                const target =
+                  tab.id === "general"
+                    ? `/w/${workspace.slug}/settings`
+                    : `/w/${workspace.slug}/settings?tab=${tab.id}`;
+                window.history.replaceState(null, "", target);
+              }}
+              className={cn(
+                "inline-flex items-center gap-2 rounded-[4px] border px-3 py-1.5 text-[11.5px] font-medium transition-colors",
+                active
+                  ? "border-ink bg-ink text-paper"
+                  : "border-transparent text-muted hover:border-line hover:bg-surface hover:text-ink",
+              )}
+            >
+              <Icon className="size-3.5" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {activeTab === "users" && canReadMembers ? (
+        <MembersTable
+          members={members}
+          environments={environments.map((env) => ({ id: env.id, name: env.name }))}
+          embedded
+        />
+      ) : null}
+
+      {activeTab === "environments" && canReadEnvs ? (
+        <EnvironmentsManager environments={environmentsWithStats} embedded />
+      ) : null}
+
+      {activeTab === "activity" && canReadAudit ? (
+        <ActivityLogView
+          items={auditLogs}
+          nextCursor={auditNextCursor}
+          hasCursor={hasAuditCursor}
+          workspaceSlug={workspace.slug}
+        />
+      ) : null}
+
+      {activeTab === "general" ? (
+        <>
+          <div className="grid gap-5 lg:grid-cols-2">
         <section className="border border-line bg-surface">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <div className="flex items-center gap-2">
@@ -307,6 +397,8 @@ export function WorkspaceSettings({
           await deleteWorkspace(workspace.slug);
         }}
       />
+        </>
+      ) : null}
     </div>
   );
 }

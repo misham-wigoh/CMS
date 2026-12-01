@@ -31,9 +31,11 @@ import type { Role, WorkspaceMember } from "@/types";
 export function MembersTable({
   members,
   environments,
+  embedded = false,
 }: {
   members: WorkspaceMember[];
   environments: Array<{ id: string; name: string }>;
+  embedded?: boolean;
 }) {
   const router = useRouter();
   const api = useApi();
@@ -98,32 +100,49 @@ export function MembersTable({
 
   return (
     <div className="enter space-y-6">
-      <PageHeader
-        eyebrow="Users & permissions"
-        title="Members"
-        description="Roles are enforced on the server for every operation. Environment access can be scoped per member."
-        actions={
-          canInvite ? (
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface px-4 py-3">
+          <div>
+            <p className="eyebrow text-faint">Users &amp; permissions</p>
+            <p className="mt-0.5 text-[11.5px] text-muted">
+              {active.length} active · {invited.length} pending · roles are enforced server-side.
+            </p>
+          </div>
+          {canInvite ? (
             <Button size="md" onClick={() => setInviteOpen(true)}>
               <UserPlus />
               Invite member
             </Button>
-          ) : null
-        }
-        meta={
-          <>
-            <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
-              {active.length} active
-            </span>
-            <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
-              {invited.length} pending
-            </span>
-            <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
-              workspace {workspace.slug}
-            </span>
-          </>
-        }
-      />
+          ) : null}
+        </div>
+      ) : (
+        <PageHeader
+          eyebrow="Users & permissions"
+          title="Members"
+          description="Roles are enforced on the server for every operation. Environment access can be scoped per member."
+          actions={
+            canInvite ? (
+              <Button size="md" onClick={() => setInviteOpen(true)}>
+                <UserPlus />
+                Invite member
+              </Button>
+            ) : null
+          }
+          meta={
+            <>
+              <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
+                {active.length} active
+              </span>
+              <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
+                {invited.length} pending
+              </span>
+              <span className="mono text-[9px] uppercase tracking-[0.12em] text-faint">
+                workspace {workspace.slug}
+              </span>
+            </>
+          }
+        />
+      )}
 
       {members.length === 0 ? (
         <EmptyState
