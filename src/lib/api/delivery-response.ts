@@ -14,7 +14,7 @@ export function cachedDeliveryResponse(
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
     ETag: etag,
-    Vary: "Authorization, x-api-key, Accept-Encoding",
+    Vary: "Accept-Encoding",
   };
 
   if (request.headers.get("if-none-match") === etag) {

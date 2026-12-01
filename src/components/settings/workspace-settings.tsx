@@ -11,6 +11,7 @@ import { Field, Input } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Spinner } from "@/components/ui/feedback";
 import { useApi, useWorkspace } from "@/components/dashboard/workspace-provider";
+import { DeliveryApiCard } from "@/components/settings/delivery-api-card";
 import { hasPermission } from "@/lib/permissions";
 import { formatDate, getErrorMessage, slugify } from "@/lib/utils";
 import type { Environment, Role } from "@/types";
@@ -18,6 +19,8 @@ import type { Environment, Role } from "@/types";
 export function WorkspaceSettings({
   workspace,
   environments,
+  contentTypesByEnvironment,
+  baseUrl,
   memberCount,
   driver,
   storage,
@@ -28,6 +31,8 @@ export function WorkspaceSettings({
 }: {
   workspace: { id: string; name: string; slug: string; ownerId: string; createdAt: string };
   environments: Environment[];
+  contentTypesByEnvironment: Record<string, { apiId: string; name: string }[]>;
+  baseUrl: string;
   memberCount: number;
   driver: "local" | "firebase";
   storage: string;
@@ -258,6 +263,14 @@ export function WorkspaceSettings({
         </div>
       </section>
 
+      <DeliveryApiCard
+        workspaceSlug={workspace.slug}
+        environments={environments}
+        currentEnvironmentId={environment.id}
+        contentTypesByEnvironment={contentTypesByEnvironment}
+        baseUrl={baseUrl}
+      />
+
       <section className="border border-danger/25 bg-danger/[0.025]">
         <div className="flex items-center gap-2 border-b border-danger/20 px-4 py-2.5">
           <Trash2 className="size-3.5 text-danger" />
@@ -267,8 +280,8 @@ export function WorkspaceSettings({
           <div>
             <p className="text-[12px] font-medium text-ink">Delete this workspace</p>
             <p className="mt-0.5 max-w-xl text-[10.5px] leading-relaxed text-muted">
-              Permanently removes content models, entries, revisions, media metadata, API keys and
-              audit logs for every environment. Stored files are deleted where possible.
+              Permanently removes content models, entries, revisions, media metadata and audit
+              logs for every environment. Stored files are deleted where possible.
             </p>
           </div>
           {canDelete ? (

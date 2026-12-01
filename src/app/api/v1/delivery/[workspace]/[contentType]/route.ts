@@ -1,6 +1,5 @@
-import { after } from "next/server";
 import { apiRoute } from "@/lib/errors";
-import { authenticateDeliveryKey, touchApiKey } from "@/services/api-key.service";
+import { deliveryClientKey, resolveDeliveryScope } from "@/lib/api/delivery-scope";
 import { deliveryList } from "@/services/delivery.service";
 import { cachedDeliveryResponse } from "@/lib/api/delivery-response";
 import {
@@ -23,16 +22,20 @@ function parseFilters(url: URL): Record<string, string> {
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ contentType: string }> },
+  { params }: { params: Promise<{ workspace: string; contentType: string }> },
 ) {
   return apiRoute(async () => {
-    const auth = await authenticateDeliveryKey(request);
+    const { workspace, contentType } = await params;
+    const url = new URL(request.url);
+    const scope = await resolveDeliveryScope(workspace, url.searchParams.get("environment"));
+
     const limit = Number(process.env.CMS_DELIVERY_RATE_LIMIT ?? 120);
-    const rate = checkRateLimit(`delivery:${auth.apiKey.id}`, Number.isFinite(limit) ? limit : 120);
+    const rate = checkRateLimit(
+      `delivery:${deliveryClientKey(request)}`,
+      Number.isFinite(limit) ? limit : 120,
+    );
     if (!rate.allowed) return rateLimitExceeded(rate);
 
-    const { contentType } = await params;
-    const url = new URL(request.url);
     const query = deliveryQuerySchema.parse({
       limit: url.searchParams.get("limit") ?? undefined,
       cursor: url.searchParams.get("cursor") ?? undefined,
@@ -42,13 +45,12 @@ export async function GET(
     });
 
     const result = await deliveryList(
-      auth,
+      scope,
       decodeURIComponent(contentType),
       { ...query, filters: parseFilters(url) },
       url.origin,
     );
 
-    after(() => touchApiKey(auth));
     const response = cachedDeliveryResponse(request, result);
     for (const [key, value] of Object.entries(rateLimitHeaders(rate))) {
       response.headers.set(key, value);

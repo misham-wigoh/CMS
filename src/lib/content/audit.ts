@@ -15,8 +15,6 @@ const ACTION_LABELS: Record<string, string> = {
   "asset.updated": "updated an asset",
   "asset.deleted": "deleted an asset",
   "asset.replaced": "replaced an asset",
-  "apiKey.created": "created an API key",
-  "apiKey.revoked": "revoked an API key",
   "environment.created": "created an environment",
   "environment.deleted": "deleted an environment",
   "member.added": "added a member",

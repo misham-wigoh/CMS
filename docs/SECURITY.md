@@ -7,7 +7,7 @@
 | Reading another tenant's content or media | Server context guard, rules, scoped paths |
 | Privilege escalation (viewer → editor) | Role matrix evaluated server-side |
 | Draft leakage through the delivery API | Separate `publishedEntries` collection |
-| Stolen API key | Hashing at rest, revocation, rate limits, environment scope |
+| Anonymous delivery abuse | Public read-only API, published-only queries, per-IP rate limits |
 | Session theft / XSS | HttpOnly cookie, no `dangerouslySetInnerHTML`, safe rich-text renderer, headers |
 | CSRF | SameSite=Lax + same-origin mutation check |
 | Malicious uploads | Server-side MIME + size allowlist, no SVG/HTML, sandboxed file headers |
@@ -57,15 +57,20 @@ Firebase Admin bypasses Security Rules. Therefore:
 
 - `SameSite=Lax` blocks cross-site cookie submission for POSTs.
 - Mutations that use cookies also call `assertSameOrigin(request)`, rejecting a mismatched `Origin`.
-- Delivery keys are bearer tokens, not cookies, and cannot use cookie-only endpoints.
+- The Delivery API is public and read-only; it cannot use cookie-only or mutation endpoints.
 
-### 6. API keys
+### 6. Public delivery boundary
 
-- Format `lgr_<workspaceId>.<secret>`; the workspace ID is not secret.
-- Store `sha256(pepper + secret)` only; the raw key is returned once.
-- Lookup by hash; revocation is immediate; `lastUsedAt` is throttled.
-- Keys are read-only and environment-scoped. They cannot access management endpoints.
-- `CMS_API_KEY_PEPPER` must be set in production (startup throws otherwise).
+- Delivery is keyless: the workspace slug is in the URL and the environment
+  defaults to `master` (`?environment=` to override).
+- Only `publishedEntries` are queried; drafts, revisions and private collections
+  have no delivery code path.
+- The API is read-only: every delivery handler is a `GET` and cannot reach
+  management routes or mutations.
+- Requests are rate-limited per client IP (`CMS_DELIVERY_RATE_LIMIT`, default
+  120/min) and responses are publicly cacheable with ETags.
+- Unknown workspace or environment slugs return `404`, so the endpoint does not
+  expose which tenants exist beyond published URLs.
 
 ### 7. Uploads
 
@@ -85,20 +90,20 @@ Firebase Admin bypasses Security Rules. Therefore:
 
 ### 9. Secrets and environment
 
-- `.env.local` is gitignored; `.env.example` documents required keys.
+- `.env.local` is gitignored; `.env.example` documents required variables.
 - Firebase private keys accept newline escaping.
 - Errors never include stack traces or infrastructure details in responses.
-- Production startup requires `CMS_SESSION_SECRET`, `CMS_API_KEY_PEPPER` and Firebase credentials.
+- Production startup requires `CMS_SESSION_SECRET` and Firebase credentials.
 
 ### 10. Observability
 
 - Workspace audit log for every significant action, with actor and metadata.
 - Server errors are logged (`[wigoh] unhandled error`) but not exposed.
-- `lastUsedAt` on keys supports spotting stale credentials.
+- Delivery rate-limit headers expose quota state per client for monitoring.
 
 ## Production checklist
 
-- [ ] Set strong `CMS_SESSION_SECRET` and `CMS_API_KEY_PEPPER`.
+- [ ] Set a strong `CMS_SESSION_SECRET`.
 - [ ] Use a dedicated Firebase project; restrict service account access.
 - [ ] Deploy `firestore.rules`, `storage.rules`, `firestore.indexes.json`.
 - [ ] Enable Firebase Auth email verification and a verified sender domain.
@@ -108,7 +113,7 @@ Firebase Admin bypasses Security Rules. Therefore:
 - [ ] Review Storage bucket CORS and public access policy.
 - [ ] Add monitoring (Sentry/Cloud Logging) and alerts on 5xx/429.
 - [ ] Add App Check before exposing any additional callable client endpoints.
-- [ ] Rotate keys after any suspected exposure; revoke rather than delete.
+- [ ] Review the public Delivery API rate limit and cache policy before launch.
 
 ## Known gaps (v1)
 

@@ -21,11 +21,10 @@ Specification of test suites validating client utilities, API communication, and
 
 ### Suite: `tests/lib/cms-client.test.ts`
 - **TC-CLI-01**: Resolves base URL with fallback to `http://localhost:3000` and strips trailing slashes.
-- **TC-CLI-02**: `getDeliveryApiKey()` extracts API key from `process.env.WIGOH_DELIVERY_API_KEY`.
-- **TC-CLI-03**: `fetchBlogPosts()` attaches `Authorization: Bearer <key>` and encodes limit/cursor/include query parameters.
-- **TC-CLI-04**: `fetchBlogPostBySlug()` properly URI-encodes special characters in slugs.
-- **TC-CLI-05**: Returns `null` on 404 responses instead of throwing uncaught exceptions.
-- **TC-CLI-06**: Throws actionable configuration error when API key is completely missing.
+- **TC-CLI-02**: `getWorkspace()` / `getContentType()` apply defaults and normalise slashes from env overrides.
+- **TC-CLI-03**: `fetchBlogPosts()` builds a keyless workspace/content-type URL and encodes limit/include parameters.
+- **TC-CLI-04**: `fetchBlogPostBySlug()` URI-encodes special characters and returns `null` on 404.
+- **TC-CLI-05**: `WIGOH_ENVIRONMENT` is forwarded as the `environment` query parameter.
 
 ### Suite: `tests/components/rich-text-view.test.tsx`
 - **TC-RTV-01**: Renders empty fallback message when doc is undefined or invalid.

@@ -17,7 +17,7 @@ Hard constraints:
 - Firebase Admin SDK bypasses Security Rules, so every server operation must perform its own identity + membership + role + environment authorization.
 - Firestore has no joins and per-document limits; schemas must be denormalised deliberately and pages must paginate.
 - Dynamic content models mean arbitrary nested fields; indexes and uniqueness cannot depend on pre-declared field paths.
-- The browser must never receive Admin credentials, API key hashes or draft content.
+- The browser must never receive Admin credentials or draft content.
 
 ## B. System architecture
 
@@ -31,7 +31,7 @@ Hard constraints:
                     │        └────────┬───────────────┘             │
                     │                 ▼                              │
                     │          Service layer (business rules)       │
-                    │   workspace entry publishing asset api-key    │
+                    │   workspace entry publishing asset            │
                     │                 │                              │
                     │          Repository layer                     │
                     │   (Firestore driver | local file driver)      │
@@ -44,7 +44,7 @@ Hard constraints:
                                 session cookies)       public URLs)
 
   External site ──► GET /api/v1/delivery/... ──► delivery service ──► publishedEntries only
-                         (hashed API key + rate limit + edge cache)
+                         (public workspace slug + rate limit + edge cache)
 ```
 
 ### Layers
@@ -109,10 +109,6 @@ workspaces/{workspaceId}/assets/{assetId}
   id, fileName, fileType, mimeType, fileSize, storagePath, downloadURL,
   altText, width, height, uploadedBy, uploadedByName, createdAt, updatedAt
 
-workspaces/{workspaceId}/apiKeys/{apiKeyId}
-  id, name, keyHash, keyPrefix, permissions[], environmentId,
-  createdBy, createdAt, lastUsedAt|null, revokedAt|null
-
 workspaces/{workspaceId}/auditLogs/{logId}
   id, userId, userName, action, resourceType, resourceId,
   resourceName, timestamp, metadata
@@ -120,7 +116,7 @@ workspaces/{workspaceId}/auditLogs/{logId}
 
 ### Why these placements
 
-- **Environment first, then content.** Moving or deleting an environment is a single document tree. Delivery keys are scoped to exactly one environment ID and cannot switch it.
+- **Environment first, then content.** Moving or deleting an environment is a single document tree. Delivery selects an environment by id (`?environment=`, default `master`) and can never read drafts.
 - **Assets are workspace-level.** Media is shared across environments; entries reference asset IDs. This mirrors Contentful and avoids duplicate uploads. A deleted environment does not delete workspace media.
 - **Published snapshots are separate documents.** Editing a draft never mutates live content. Unpublishing deletes the snapshot.
 - **Revisions are a subcollection.** The revision history cannot grow a parent document past Firestore's 1 MiB limit.
@@ -155,7 +151,7 @@ The management and delivery APIs query `array-contains` on the first token and f
 
 ## D. TypeScript interfaces
 
-The canonical definitions are in [`src/types/index.ts`](../src/types/index.ts): `User`, `Workspace`, `WorkspaceMember`, `Environment`, `ContentField`, `ContentType`, `ContentEntry`, `ContentRevision`, `PublishedEntry`, `Asset`, `ApiKey`, `AuditLog`, plus delivery DTOs. Zod schemas in `src/schemas/` are the runtime source of truth for inputs and dynamic entry validation.
+The canonical definitions are in [`src/types/index.ts`](../src/types/index.ts): `User`, `Workspace`, `WorkspaceMember`, `Environment`, `ContentField`, `ContentType`, `ContentEntry`, `ContentRevision`, `PublishedEntry`, `Asset`, `AuditLog`, plus delivery DTOs. Zod schemas in `src/schemas/` are the runtime source of truth for inputs and dynamic entry validation.
 
 Key invariants:
 
@@ -193,8 +189,6 @@ x-environment-id: master
 | PATCH/POST/DELETE | `/api/v1/assets/:id` | Alt text / replace file / delete |
 | GET/POST | `/api/v1/members` | List / invite |
 | PATCH/DELETE | `/api/v1/members/:id` | Role / remove |
-| GET/POST | `/api/v1/api-keys` | List / create |
-| DELETE | `/api/v1/api-keys/:id` | Revoke |
 | GET/POST | `/api/v1/environments` | List / create (clone model) |
 | DELETE | `/api/v1/environments/:id` | Delete non-default environment |
 | GET | `/api/v1/audit-logs` | Activity |
@@ -213,17 +207,17 @@ Codes: `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLIC
 
 | Method | Path |
 | --- | --- |
-| GET | `/api/v1/delivery/:contentTypeApiId` |
-| GET | `/api/v1/delivery/:contentTypeApiId/:slug` |
-| GET | `/api/v1/delivery/assets` |
+| GET | `/api/v1/delivery/:workspaceSlug/:contentTypeApiId` |
+| GET | `/api/v1/delivery/:workspaceSlug/:contentTypeApiId/:slug` |
+| GET | `/api/v1/delivery/:workspaceSlug/assets` |
 
-- `Authorization: Bearer lgr_<workspaceId>.<secret>` or `x-api-key`.
-- The key determines the workspace **and** environment. There is no environment override.
+- Public and keyless: `/api/v1/delivery/{workspaceSlug}/…`.
+- The workspace slug is in the path; the environment comes from `?environment=` (default `master`). No credentials are involved.
 - Filters: `?filter[fieldId]=value`; sort: `?order=-publishedAt` or `order=fields.price`; search: `?q=…`; pagination: `?limit=20&cursor=…`; expansion: `?include=2`.
 - Media fields are always resolved to `{ id, url, fileName, mimeType, size, width, height, alt }`.
 - References are expanded (published targets only) up to depth 3.
 - `ETag` + `If-None-Match` → 304; `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`.
-- Rate limited per key (`CMS_DELIVERY_RATE_LIMIT`, default 120/min).
+- Rate limited per client IP (`CMS_DELIVERY_RATE_LIMIT`, default 120/min).
 - Only `publishedEntries` is queried. There is no code path from delivery to drafts.
 
 ## F. Authentication and authorisation flow
@@ -263,13 +257,12 @@ Role matrix (`src/lib/permissions.ts`):
 | Assets upload/replace | ✓ | ✓ | ✓ | read |
 | Assets delete | ✓ | ✓ | — | — |
 | Environments create | ✓ | ✓ | — | read |
-| API keys | ✓ | read | — | — |
 | Audit log | ✓ | ✓ | — | — |
 
 Additional defences:
 
 - Same-origin check on every cookie-authenticated mutation (residual CSRF beyond SameSite).
-- HttpOnly cookie inaccessible to JS; API keys hashed with a server pepper.
+- HttpOnly cookie inaccessible to JS; the public delivery API is read-only and published-only.
 - Firestore rules deny all browser reads/writes except a user's own profile. The app never relies on client rules for authorization.
 - Storage rules mirror workspace membership and write roles, but production uploads go through the validated server route (Admin SDK).
 - Workspace IDs supplied by clients are always resolved to a membership; non-members receive 404.
@@ -285,7 +278,7 @@ src/
     (dashboard)/
       onboarding, dashboard
       w/[workspaceSlug]/overview|content-types|entries|assets|users|
-                        api-keys|environments|activity|settings
+                        environments|activity|settings
     api/
       auth/session|register|password-reset
       files/[...path]              # local storage driver
@@ -352,10 +345,10 @@ docs/ scripts/ tests/
 
 **Phase 7 — Delivery API**
 
-- [x] Key creation/revocation, hashing, one-time reveal
+- [x] Public, keyless endpoints scoped by workspace slug
 - [x] Published-only endpoints, filters, sort, search, cursor pagination
 - [x] Reference expansion, media resolution, ETags, rate limits, caching
-- [x] Environment-scoped keys
+- [x] Environment selection via `?environment=` (default `master`)
 
 **Phase 8 — Testing & deployment**
 

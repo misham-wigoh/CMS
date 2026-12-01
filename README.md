@@ -1,6 +1,6 @@
 # Wigoh — a multi-tenant headless CMS
 
-A production-oriented, Contentful-inspired headless CMS built with **Next.js 16, TypeScript, Firebase and Tailwind CSS**. Multiple organisations share one application while their content, media, members and API keys stay completely isolated.
+A production-oriented, Contentful-inspired headless CMS built with **Next.js 16, TypeScript, Firebase and Tailwind CSS**. Multiple organisations share one application while their content, media and members stay completely isolated.
 
 ![Overview](docs/images/overview.jpg)
 
@@ -14,7 +14,7 @@ A production-oriented, Contentful-inspired headless CMS built with **Next.js 16,
 - **Conditional fields** — JSON Logic visibility/disable rules, role-aware conditions, optional clearing when hidden.
 - **Editorial safety** — compressed image uploads with progress and cancellation, local draft recovery, and form-level undo/redo.
 - **Media library** — uploads validated server-side, workspace-prefixed storage paths, alt text, replace-in-place, entry picker.
-- **Delivery API** — hashed read-only keys, published content only, filters, sorting, search, cursor pagination, reference expansion, media resolution, ETags and rate limiting.
+- **Delivery API** — public and keyless, published content only, filters, sorting, search, cursor pagination, reference expansion, media resolution, ETags and rate limiting.
 - **Management API** — thin route handlers over service modules, consistent envelopes and error codes.
 - **Security** — HttpOnly session cookies, Firebase Admin SDK server-side, restrictive Firestore/Storage rules, same-origin mutation checks, audit logs.
 - **Demo mode** — a real file-backed data driver so the entire product runs without a Firebase project. Same repositories, same services, same UI.
@@ -54,11 +54,11 @@ Demo login: `demo@wigoh.local` / `demo1234`.
 
 The seed creates:
 
-- Northwind Studio — 4 content models, 13 entries, 12 generated assets, 3 members, three environments, an API key.
+- Northwind Studio — 4 content models, 13 entries, 12 generated assets, 3 members and three environments.
 - Hearth & Field — a second workspace for the same owner (workspace switching).
 - Meridian Group — an isolated tenant owned by another user (demonstrates tenant isolation).
 - A development-only draft to demonstrate environment isolation.
-- A delivery key at `.data/demo-api-key.txt` (also printed by the seed).
+- Published entries available immediately from the public Delivery API.
 
 ### Scripts
 
@@ -87,7 +87,6 @@ The seed writes real PNG files generated locally (no external image hosts), so m
 CMS_DATA_DRIVER=firebase
 CMS_STORAGE_DRIVER=firebase
 CMS_SESSION_SECRET=<openssl rand -hex 32>
-CMS_API_KEY_PEPPER=<openssl rand -hex 32>
 
 NEXT_PUBLIC_FIREBASE_API_KEY=...
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=...
@@ -118,11 +117,11 @@ No application code changes are required. See [docs/ARCHITECTURE.md](docs/ARCHIT
 ## Delivery API in 30 seconds
 
 ```bash
-KEY=$(cat .data/demo-api-key.txt)
-
-curl "http://localhost:3000/api/v1/delivery/blog-post?limit=2&include=1" \
-  -H "Authorization: Bearer $KEY"
+curl "http://localhost:3000/api/v1/delivery/northwind/blog-post?limit=2&include=1"
 ```
+
+The workspace slug is the only scope parameter — there is no key to issue. Add
+`?environment=staging` to read another environment (default: `master`).
 
 ```json
 {
@@ -159,7 +158,7 @@ src/
         content-types/       management API
         entries/             CRUD + publish + revisions
         assets/              multipart uploads
-        members/ api-keys/ environments/ audit-logs/ stats/ workspaces/
+        members/ environments/ audit-logs/ stats/ workspaces/
         delivery/            public read-only API
       files/                 local driver file serving
   components/
@@ -169,7 +168,7 @@ src/
     dynamic-form/            schema-driven fields + preview
     rich-text-editor/        Tiptap
     media-library/           pickers and library
-    entries/ users/ api-keys/ environments/ settings/
+    entries/ users/ environments/ settings/
   lib/
     auth/ db/ firebase/ permissions/ validation/ api/ content/ storage/
   repositories/              Firestore/local data access
@@ -204,15 +203,19 @@ The product was renamed **Ledger → Wigoh** (November 2026). The rename covers 
 | Session / workspace / environment cookies | `wigoh_session`, `wigoh_workspace`, `wigoh_env` |
 | Local draft recovery keys | `wigoh:draft:…` |
 | Demo accounts | `demo@wigoh.local`, `jonas@wigoh.local`, `mira@wigoh.local` (password `demo1234`) |
-| Sample app env vars | `WIGOH_CMS_BASE_URL`, `WIGOH_DELIVERY_API_KEY` |
+| Sample app env vars | `WIGOH_CMS_BASE_URL`, `WIGOH_WORKSPACE`, `WIGOH_ENVIRONMENT` |
 | Brand component | `WigohMark` (in `src/components/brand/wordmark.tsx`) |
 | Server log prefix | `[wigoh]` |
 
 Intentionally unchanged so existing environments keep working:
 
 - The Firebase project id, Auth domain and Storage bucket (`.firebaserc`, `.env.local`, emulator commands) still point at the existing project.
-- `CMS_*` server settings and the delivery key prefix `lgr_` are unchanged. Rotate keys rather than renaming the prefix.
+- `CMS_*` server settings are unchanged.
 - Generated files — `firebase-debug.log`, `.next/`, `tsconfig.tsbuildinfo` — were left untouched.
+
+> **API keys removed:** delivery is now public and read-only. The workspace slug
+> is part of the URL and the environment defaults to `master`; see
+> [docs/API.md](docs/API.md#delivery-api).
 
 After pulling this change, re-seed so the demo accounts use the new domain:
 
@@ -221,7 +224,7 @@ npm run seed            # local file driver
 npm run seed:emulator   # Firebase emulator
 ```
 
-Existing sessions, workspace/environment cookies and local drafts are invalidated by the new names; signing in again recreates them. Local delivery keys minted with the development fallback pepper are also invalidated — re-seeding writes a fresh key. The sample consumer app needs its `.env.local` updated to the `WIGOH_*` variable names.
+Existing sessions, workspace/environment cookies and local drafts are invalidated by the new names; signing in again recreates them. The sample consumer app needs its `.env.local` updated to the `WIGOH_*` variable names.
 
 ## Status
 

@@ -1,6 +1,6 @@
 /**
  * Seeds the local Firebase Firestore and Auth emulators with demo workspaces,
- * models, published entries, media assets, and a delivery API key.
+ * models, published entries and media assets.
  *
  * Usage:
  *   npx tsx scripts/seed-emulator.ts
@@ -17,7 +17,6 @@ process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOS
 // The Firebase project id stays `ledger-cms`: it is the live emulator/remote
 // project, so renaming it would orphan existing Auth users and Firestore data.
 process.env.FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "ledger-cms";
-process.env.CMS_API_KEY_PEPPER = process.env.CMS_API_KEY_PEPPER || "dev-only-api-key-pepper-change-me-in-production-91bd7e";
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -33,7 +32,6 @@ import {
 import { createContentType } from "@/services/content-type.service";
 import { createEntryForContext } from "@/services/entry.service";
 import { publishEntry } from "@/services/publishing.service";
-import { createApiKey } from "@/services/api-key.service";
 import { uploadObject } from "@/lib/storage";
 import { createCoverPng, type CoverPalette } from "./lib/png";
 import { newId, nowIso } from "@/lib/utils";
@@ -323,18 +321,7 @@ async function main() {
   await publishEntry(ctx, post2.id);
   console.log("✓ Published entries created in Firestore");
 
-  // 8. Create Delivery API Key
-  const { secret } = await createApiKey(ctx, {
-    name: "Sample Consumer Site",
-    environmentId: "master",
-    permissions: ["delivery.read"],
-  });
-
-  // Save the key for consumer app and local fallback
-  const dataDir = path.resolve(process.cwd(), ".data");
-  await fs.mkdir(dataDir, { recursive: true });
-  await fs.writeFile(path.join(dataDir, "demo-api-key.txt"), `${secret}\n`, "utf8");
-
+  // 8. Configure the sample consumer app for the public Delivery API.
   const consumerEnvPath = path.resolve(
     process.cwd(),
     "examples",
@@ -343,16 +330,16 @@ async function main() {
   );
   await fs.writeFile(
     consumerEnvPath,
-    `WIGOH_CMS_BASE_URL=http://localhost:3000\nWIGOH_DELIVERY_API_KEY=${secret}\n`,
+    `WIGOH_CMS_BASE_URL=http://localhost:3000\nWIGOH_WORKSPACE=northwind-studio\nWIGOH_CONTENT_TYPE=blog-post\n`,
     "utf8",
   );
 
   console.log("");
   console.log("==================================================");
   console.log("✓ FIRESTORE EMULATOR SEED COMPLETE");
-  console.log(`  Workspace:        Northwind Studio (${northwind.id})`);
-  console.log(`  Delivery API Key: ${secret}`);
-  console.log(`  Saved to:         ${consumerEnvPath}`);
+  console.log(`  Workspace:  Northwind Studio (${northwind.id})`);
+  console.log(`  Delivery:   http://localhost:3000/api/v1/delivery/cancer-institute/post`);
+  console.log(`  Saved to:   ${consumerEnvPath}`);
   console.log("==================================================");
 }
 

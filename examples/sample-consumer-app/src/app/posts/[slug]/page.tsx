@@ -20,9 +20,11 @@ export const revalidate = 60;
 export async function generateStaticParams() {
   try {
     const response = await fetchBlogPosts({ limit: 50 });
-    return response.data.map((post) => ({
-      slug: post.slug,
-    }));
+    return response.data
+      .filter((post) => typeof post.slug === "string" && post.slug.length > 0)
+      .map((post) => ({
+        slug: post.slug as string,
+      }));
   } catch {
     // Fall back to runtime generation if CMS is offline during build
     return [];

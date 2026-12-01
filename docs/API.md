@@ -31,12 +31,12 @@ Every response uses one of two envelopes:
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
-| `UNAUTHENTICATED` | 401 | No/invalid session or API key |
+| `UNAUTHENTICATED` | 401 | No/invalid management session |
 | `FORBIDDEN` | 403 | Role, environment or origin not allowed |
 | `NOT_FOUND` | 404 | Resource or workspace not visible |
 | `VALIDATION_ERROR` | 422 | Zod validation / field errors |
 | `CONFLICT` | 409 | Duplicate slug, unique value, delete guard |
-| `RATE_LIMITED` | 429 | Delivery key exceeded quota |
+| `RATE_LIMITED` | 429 | Delivery client exceeded quota |
 | `PAYLOAD_TOO_LARGE` | 413 | Upload > 10 MB |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | MIME not allowed |
 | `BAD_REQUEST` | 400 | Malformed request |
@@ -68,14 +68,20 @@ DELETE /api/auth/session   # sign out, revoke Firebase refresh tokens
 
 `POST /api/auth/register` is the local-mode flow. In Firebase mode the client creates the account with the Firebase SDK and calls `/api/auth/session` with the ID token.
 
-### Delivery keys
+### Public delivery access
+
+The Delivery API is public and read-only. There are no API keys to create or
+rotate: the workspace slug is part of the URL and the environment defaults to
+`master`.
 
 ```http
-Authorization: Bearer lgr_<workspaceId>.<secret>
-x-api-key: lgr_<workspaceId>.<secret>
+GET /api/v1/delivery/{workspaceSlug}/{contentType}
+GET /api/v1/delivery/{workspaceSlug}/{contentType}/{slug}
+GET /api/v1/delivery/{workspaceSlug}/assets
 ```
 
-Keys are read-only, environment-scoped, stored as `sha256(pepper + secret)` and displayed once at creation. They cannot read drafts, write content or switch environments.
+Only published snapshots are readable. Drafts, revisions and workspace-private
+data stay behind the management session.
 
 ## Workspaces
 
@@ -187,20 +193,6 @@ DELETE /api/v1/members/:memberId
 - `environmentIds: []` means all environments.
 - Admins cannot modify owners or other admins; owners cannot be removed.
 
-## API keys
-
-```http
-GET    /api/v1/api-keys
-POST   /api/v1/api-keys           { "name": "Marketing site", "environmentId": "master", "permissions": ["delivery.read"] }
-DELETE /api/v1/api-keys/:id       # revoke
-```
-
-The create response is the only time `secret` is available:
-
-```json
-{ "data": { "apiKey": { "id": "key_…", "keyPrefix": "lgr_ws_…", "revokedAt": null }, "secret": "lgr_ws_….…" } }
-```
-
 ## Environments
 
 ```http
@@ -223,8 +215,7 @@ GET /api/v1/stats                          # requires entries.read
 ### List published entries
 
 ```http
-GET /api/v1/delivery/blog-post?limit=10&include=1
-Authorization: Bearer $KEY
+GET /api/v1/delivery/{workspaceSlug}/blog-post?limit=10&include=1
 ```
 
 ```json
@@ -266,17 +257,18 @@ Query parameters:
 | `order` | `-publishedAt`, `fields.price` | Prefix `-` for descending; scalar fields only |
 | `include` | `2` | Reference expansion depth, 0–3 |
 | `filter[field]` | `filter[featured]=true` | Scalar fields; numbers/booleans coerced |
+| `environment` | `staging` | Defaults to `master` |
 
 Single entry:
 
 ```http
-GET /api/v1/delivery/blog-post/on-quiet-interfaces?include=2
+GET /api/v1/delivery/{workspaceSlug}/blog-post/on-quiet-interfaces?include=2
 ```
 
 Assets:
 
 ```http
-GET /api/v1/delivery/assets?limit=30&q=cover
+GET /api/v1/delivery/{workspaceSlug}/assets?limit=30&q=cover
 ```
 
 Cache and rate limit:
@@ -284,16 +276,16 @@ Cache and rate limit:
 - `ETag`; send `If-None-Match` to get `304`.
 - `Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=300`.
 - `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`; `Retry-After` on 429.
-- Default 120 requests/minute/key (`CMS_DELIVERY_RATE_LIMIT`).
+- Default 120 requests/minute/client IP (`CMS_DELIVERY_RATE_LIMIT`).
 
 External use:
 
 ```ts
 const response = await fetch(
-  `https://cms.example.com/api/v1/delivery/blog-post?limit=10`,
-  { headers: { Authorization: `Bearer ${process.env.CMS_DELIVERY_KEY}` } },
+  `https://cms.example.com/api/v1/delivery/northwind/blog-post?limit=10`,
 );
 const { data, meta } = await response.json();
 ```
 
-Do not call the delivery API from a browser with a key embedded in client code; proxy it server-side.
+The endpoint is safe to call from a server component, a route handler or the
+browser. Add `?environment=staging` to read a non-default environment.

@@ -69,12 +69,12 @@ remaining items are explicit next steps rather than placeholders.
 
 ## Phase 7 — Delivery API · complete
 
-- [x] Hashed API keys, create/revoke UI, one-time reveal
+- [x] Public keyless endpoints scoped by workspace slug
 - [x] Published-only list/slug/assets endpoints
 - [x] Filters, sorting, search, cursor pagination
 - [x] Reference expansion (depth 3) and media resolution
 - [x] ETags, edge cache headers, rate limiting
-- [x] Environment-scoped credentials
+- [x] Environment selection via `?environment=` (default `master`)
 - [x] External fetch documentation
 
 ## Phase A — editorial UX hardening · complete

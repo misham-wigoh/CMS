@@ -32,12 +32,6 @@ export const memberUpdateSchema = z.object({
   role: z.enum(["owner", "admin", "editor", "viewer"]),
 });
 
-export const apiKeyCreateSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(64),
-  environmentId: z.string().min(1, "Choose an environment"),
-  permissions: z.array(z.enum(["delivery.read"])).min(1).default(["delivery.read"]),
-});
-
 export const assetUpdateSchema = z.object({
   altText: z.string().trim().max(500).default(""),
 });

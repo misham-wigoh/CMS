@@ -1,6 +1,7 @@
-import { fetchBlogPosts, getDeliveryApiKey, getCmsBaseUrl } from "@/lib/cms-client";
+import { fetchBlogPosts, getCmsBaseUrl, getWorkspace } from "@/lib/cms-client";
 import { PostCard } from "@/components/post-card";
-import { AlertCircle, Key, RefreshCw } from "lucide-react";
+import type { BlogPostFields, DeliveryEntry } from "@/lib/types";
+import { AlertCircle, RefreshCw } from "lucide-react";
 
 /**
  * Configure page revalidation interval (Incremental Static Regeneration).
@@ -14,45 +15,10 @@ export const revalidate = 60;
  * with setup guidance, and renders responsive article cards.
  */
 export default async function HomePage() {
-  const apiKey = getDeliveryApiKey();
   const cmsUrl = getCmsBaseUrl();
+  const workspace = getWorkspace();
 
-  // If API key is missing, render an actionable setup helper
-  if (!apiKey) {
-    return (
-      <div className="py-12">
-        <div className="max-w-xl mx-auto p-8 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-xs">
-          <div className="flex items-center gap-3 mb-4 text-amber-700">
-            <Key className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Delivery API Key Required</h2>
-          </div>
-          <p className="text-sm leading-relaxed mb-6">
-            The consumer application could not find a valid API key in{" "}
-            <code className="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono text-xs">
-              .env.local
-            </code>{" "}
-            or in the local demo database.
-          </p>
-          <div className="space-y-3 text-xs bg-white/80 p-4 rounded-xl border border-amber-200/60 font-mono">
-            <p className="font-semibold text-amber-800">Option 1 — Automatic Local Demo:</p>
-            <p className="text-gray-700">Run the seed command in the CMS root directory:</p>
-            <div className="p-2 rounded bg-gray-900 text-emerald-400">npm run seed</div>
-            <p className="font-semibold text-amber-800 mt-3">Option 2 — Manual API Key:</p>
-            <p className="text-gray-700">
-              Create an API key in the CMS Dashboard under <strong>Settings &gt; API Keys</strong> and
-              paste it into{" "}
-              <code className="bg-gray-100 px-1 py-0.5 rounded">.env.local</code>:
-            </p>
-            <div className="p-2 rounded bg-gray-900 text-gray-200">
-              WIGOH_DELIVERY_API_KEY=your_key_here
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  let posts = [];
+  let posts: DeliveryEntry<BlogPostFields>[] = [];
   let fetchError: string | null = null;
 
   try {
@@ -83,7 +49,10 @@ export default async function HomePage() {
             <h3 className="font-semibold">Unable to fetch from Delivery API</h3>
             <p className="mt-1 text-red-700">{fetchError}</p>
             <p className="mt-2 text-xs text-red-600">
-              Target endpoint: <code className="font-mono">{cmsUrl}/api/v1/delivery/blog-post</code>
+              Target endpoint:{" "}
+              <code className="font-mono">
+                {cmsUrl}/api/v1/delivery/{workspace}/post
+              </code>
             </p>
           </div>
         </div>

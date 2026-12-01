@@ -133,7 +133,7 @@ export async function parseJson<T>(request: Request, schema: ZodType<T>): Promis
  */
 export function assertSameOrigin(request: Request): void {
   const origin = request.headers.get("origin");
-  if (!origin) return; // Non-browser clients without cookies are governed by bearer auth.
+  if (!origin) return; // Non-browser clients omit Origin; SameSite still scopes the cookie.
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   if (!host) return;
   try {

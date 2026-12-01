@@ -52,13 +52,13 @@ export default async function OnboardingPage() {
           </h1>
           <p className="mt-5 max-w-[380px] text-[13.5px] leading-relaxed text-muted">
             A workspace is an isolated home for one brand, client or product. It gets its own
-            content models, entries, media, members, API keys and audit trail.
+            content models, entries, media, members and audit trail.
           </p>
           <div className="mt-8 space-y-3 border-t border-line pt-6">
             {[
               ["Environments", "Master, development and staging are created automatically."],
               ["Roles", "Invite admins, editors and viewers after setup."],
-              ["Delivery", "Issue workspace-scoped API keys for published content."],
+              ["Delivery", "Read published content from a public, workspace-scoped API."],
             ].map(([title, body], index) => (
               <div key={title} className="flex gap-4">
                 <span className="mono pt-0.5 text-[9px] text-accent">0{index + 1}</span>

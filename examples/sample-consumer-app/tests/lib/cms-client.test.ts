@@ -1,38 +1,60 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import fs from "node:fs";
-import { getCmsBaseUrl, getDeliveryApiKey, fetchBlogPosts, fetchBlogPostBySlug } from "../../src/lib/cms-client";
+import {
+  fetchBlogPostBySlug,
+  fetchBlogPosts,
+  getCmsBaseUrl,
+  getContentType,
+  getEnvironment,
+  getWorkspace,
+} from "../../src/lib/cms-client";
+
+const ENV_KEYS = [
+  "WIGOH_CMS_BASE_URL",
+  "WIGOH_WORKSPACE",
+  "WIGOH_CONTENT_TYPE",
+  "WIGOH_ENVIRONMENT",
+] as const;
 
 /**
- * Unit tests for Delivery API client module.
+ * Unit tests for the public (keyless) Delivery API client.
  */
 describe("CMS Client Configuration & Requests", () => {
-  const originalEnv = process.env;
+  let saved: Record<string, string | undefined>;
 
   beforeEach(() => {
-    vi.resetModules();
-    process.env = { ...originalEnv };
+    saved = {};
+    for (const key of ENV_KEYS) {
+      saved[key] = process.env[key];
+      delete process.env[key];
+    }
   });
 
   afterEach(() => {
-    process.env = originalEnv;
+    for (const key of ENV_KEYS) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
     vi.restoreAllMocks();
   });
 
-  it("TC-CLI-01: resolves default base URL and trims trailing slashes", () => {
-    delete process.env.WIGOH_CMS_BASE_URL;
+  it("TC-CLI-01: resolves the default base URL and trims trailing slashes", () => {
     expect(getCmsBaseUrl()).toBe("http://localhost:3000");
 
     process.env.WIGOH_CMS_BASE_URL = "https://cms.example.com///";
     expect(getCmsBaseUrl()).toBe("https://cms.example.com");
   });
 
-  it("TC-CLI-02: extracts API key from environment variable", () => {
-    process.env.WIGOH_DELIVERY_API_KEY = "test_delivery_token_123";
-    expect(getDeliveryApiKey()).toBe("test_delivery_token_123");
+  it("TC-CLI-02: resolves workspace and content type defaults and overrides", () => {
+    expect(getWorkspace()).toBe("cancer-institute");
+    expect(getContentType()).toBe("post");
+
+    process.env.WIGOH_WORKSPACE = "/northwind/";
+    process.env.WIGOH_CONTENT_TYPE = "/blog-post/";
+    expect(getWorkspace()).toBe("northwind");
+    expect(getContentType()).toBe("blog-post");
   });
 
-  it("TC-CLI-03: formats headers and queries in fetchBlogPosts", async () => {
-    process.env.WIGOH_DELIVERY_API_KEY = "test_key";
+  it("TC-CLI-03: builds public URLs with the workspace and query parameters", async () => {
     process.env.WIGOH_CMS_BASE_URL = "http://localhost:3000";
 
     const mockResponse = {
@@ -51,14 +73,14 @@ describe("CMS Client Configuration & Requests", () => {
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
     const [calledUrl, calledInit] = mockFetch.mock.calls[0];
-    expect(calledUrl).toBe("http://localhost:3000/api/v1/delivery/blog-post?limit=5&include=2");
-    expect(calledInit.headers.Authorization).toBe("Bearer test_key");
+    expect(calledUrl).toBe(
+      "http://localhost:3000/api/v1/delivery/cancer-institute/post?limit=5&include=2",
+    );
+    expect(calledInit.headers.Authorization).toBeUndefined();
+    expect(calledInit.headers.Accept).toBe("application/json");
   });
 
   it("TC-CLI-04: encodes slugs and handles 404 gracefully", async () => {
-    process.env.WIGOH_DELIVERY_API_KEY = "test_key";
-    process.env.WIGOH_CMS_BASE_URL = "http://localhost:3000";
-
     const mockFetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 404,
@@ -71,14 +93,26 @@ describe("CMS Client Configuration & Requests", () => {
 
     const [calledUrl] = mockFetch.mock.calls[0];
     expect(calledUrl).toBe(
-      "http://localhost:3000/api/v1/delivery/blog-post/hello%20world%20%26%20test?include=1",
+      "http://localhost:3000/api/v1/delivery/cancer-institute/post/hello%20world%20%26%20test?include=1",
     );
   });
 
-  it("TC-CLI-06: throws actionable error when API key is missing", async () => {
-    delete process.env.WIGOH_DELIVERY_API_KEY;
-    vi.spyOn(fs, "existsSync").mockReturnValue(false);
+  it("TC-CLI-05: forwards an optional environment override", async () => {
+    process.env.WIGOH_WORKSPACE = "northwind";
+    process.env.WIGOH_CONTENT_TYPE = "blog-post";
+    process.env.WIGOH_ENVIRONMENT = "staging";
+    expect(getEnvironment()).toBe("staging");
 
-    await expect(fetchBlogPosts()).rejects.toThrow(/Missing WIGOH_DELIVERY_API_KEY/);
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [], meta: { total: 0 } }),
+    });
+    global.fetch = mockFetch;
+
+    await fetchBlogPosts({ limit: 1 });
+    const [calledUrl] = mockFetch.mock.calls[0];
+    expect(calledUrl).toBe(
+      "http://localhost:3000/api/v1/delivery/northwind/blog-post?limit=1&include=1&environment=staging",
+    );
   });
 });

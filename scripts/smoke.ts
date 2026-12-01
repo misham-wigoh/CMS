@@ -8,7 +8,6 @@
  * Exercises authentication, authorization, workspace isolation, content model
  * CRUD, entry publish/unpublish and the public delivery API.
  */
-import { promises as fs } from "node:fs";
 import { loadEnvFile } from "node:process";
 
 try {
@@ -60,9 +59,7 @@ async function request(
 }
 
 async function main() {
-  const apiKey = (await fs.readFile(".data/demo-api-key.txt", "utf8")).trim();
-
-  // Unauthenticated access is rejected.
+  // Unauthenticated management access is rejected.
   {
     const response = await request("/api/v1/content-types", {
       headers: { "x-workspace-id": "ws_any", "x-environment-id": "master" },
@@ -190,9 +187,9 @@ async function main() {
     });
     record("entry publishes", publish.status === 200, `HTTP ${publish.status}`);
 
-    const delivery = await fetch(`${BASE}/api/v1/delivery/${apiId}?limit=5`, {
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
+    const delivery = await fetch(
+      `${BASE}/api/v1/delivery/${northwind.slug}/${apiId}?limit=5`,
+    );
     const deliveryBody = await delivery.json();
     record(
       "delivery API returns only the published entry",
@@ -203,8 +200,8 @@ async function main() {
     );
 
     const etag = delivery.headers.get("etag");
-    const cached = await fetch(`${BASE}/api/v1/delivery/${apiId}?limit=5`, {
-      headers: { Authorization: `Bearer ${apiKey}`, "If-None-Match": etag ?? "" },
+    const cached = await fetch(`${BASE}/api/v1/delivery/${northwind.slug}/${apiId}?limit=5`, {
+      headers: { "If-None-Match": etag ?? "" },
     });
     record("delivery responses support ETag revalidation", cached.status === 304, `HTTP ${cached.status}`);
 
@@ -219,10 +216,14 @@ async function main() {
       `${devBody.data?.length ?? 0} result(s)`,
     );
 
-    const badKey = await fetch(`${BASE}/api/v1/delivery/${apiId}`, {
-      headers: { Authorization: "Bearer lgr_ws_fake.invalid" },
-    });
-    record("invalid delivery key is rejected", badKey.status === 401, `HTTP ${badKey.status}`);
+    const unknownWorkspace = await fetch(
+      `${BASE}/api/v1/delivery/no-such-workspace/${apiId}`,
+    );
+    record(
+      "unknown delivery workspace returns 404",
+      unknownWorkspace.status === 404,
+      `HTTP ${unknownWorkspace.status}`,
+    );
 
     const unpublish = await request(`/api/v1/entries/${entryId}/unpublish`, {
       cookie: demoCookie,
@@ -231,9 +232,9 @@ async function main() {
     });
     record("entry unpublishes", unpublish.status === 200, `HTTP ${unpublish.status}`);
 
-    const afterUnpublish = await fetch(`${BASE}/api/v1/delivery/${apiId}`, {
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
+    const afterUnpublish = await fetch(
+      `${BASE}/api/v1/delivery/${northwind.slug}/${apiId}`,
+    );
     const afterBody = await afterUnpublish.json();
     record(
       "unpublished content disappears from delivery",
@@ -315,13 +316,19 @@ async function main() {
   });
   record("viewer cannot create content types", viewerCreate.status === 403, `HTTP ${viewerCreate.status}`);
 
-  // Editor cannot manage API keys.
+  // Editors can read content; the API key feature has been removed.
   const jonasCookie = await login("jonas@wigoh.local", "demo1234");
-  const editorKeys = await request("/api/v1/api-keys", {
+  const editorEntries = await request("/api/v1/entries?limit=1", {
     cookie: jonasCookie,
     headers: workspaceHeaders,
   });
-  record("editor cannot read API keys", editorKeys.status === 403, `HTTP ${editorKeys.status}`);
+  record("editor can read entries", editorEntries.status === 200, `HTTP ${editorEntries.status}`);
+
+  const removedKeys = await request("/api/v1/api-keys", {
+    cookie: demoCookie,
+    headers: workspaceHeaders,
+  });
+  record("API key endpoints are removed", removedKeys.status === 404, `HTTP ${removedKeys.status}`);
 
   // Tenant isolation: Meridian's workspace ID is unknown to the demo membership.
   const miraWorkspaces = (

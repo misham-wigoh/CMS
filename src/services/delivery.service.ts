@@ -1,5 +1,4 @@
 import { AppError } from "@/lib/errors";
-import type { DeliveryAuth } from "@/services/api-key.service";
 import type {
   Asset,
   ContentField,
@@ -19,6 +18,12 @@ import {
 } from "@/repositories/entry.repository";
 import { findAssetsByIds } from "@/repositories/asset.repository";
 import { encodeCursor, decodeCursor } from "@/lib/utils";
+
+/** Tenant scope resolved from the public delivery URL (workspace + environment). */
+export interface DeliveryScope {
+  workspaceId: string;
+  environmentId: string;
+}
 
 const SCALAR_FIELD_TYPES = new Set([
   "shortText",
@@ -209,14 +214,14 @@ async function toDeliveryEntry(
 }
 
 export async function deliveryList(
-  auth: DeliveryAuth,
+  scope: DeliveryScope,
   contentTypeApiId: string,
   query: DeliveryQuery,
   baseUrl: string,
 ): Promise<{ data: DeliveryEntry[]; meta: Record<string, unknown> }> {
   const contentType = await findContentTypeByApiId(
-    auth.workspace.id,
-    auth.apiKey.environmentId,
+    scope.workspaceId,
+    scope.environmentId,
     contentTypeApiId,
   );
   if (!contentType) throw new AppError("NOT_FOUND", "Content type not found");
@@ -260,18 +265,18 @@ export async function deliveryList(
   }
   const cursor = query.cursor ? decodeCursor(query.cursor) : null;
   const [page, total] = await Promise.all([
-    listPublishedEntries(auth.workspace.id, auth.apiKey.environmentId, {
+    listPublishedEntries(scope.workspaceId, scope.environmentId, {
       where,
       orderBy,
       limit,
       cursor,
     }),
-    countPublishedEntries(auth.workspace.id, auth.apiKey.environmentId, where),
+    countPublishedEntries(scope.workspaceId, scope.environmentId, where),
   ]);
 
   const ctx: DeliveryContext = {
-    workspaceId: auth.workspace.id,
-    environmentId: auth.apiKey.environmentId,
+    workspaceId: scope.workspaceId,
+    environmentId: scope.environmentId,
     baseUrl,
     include: Math.min(query.include ?? 0, 3),
     contentTypeCache: new Map([[contentType.id, contentType]]),
@@ -298,26 +303,26 @@ export async function deliveryList(
       total,
       limit,
       nextCursor: page.nextCursor ? encodeCursor(page.nextCursor) : null,
-      environment: auth.apiKey.environmentId,
+      environment: scope.environmentId,
     },
   };
 }
 
 export async function deliveryGetBySlug(
-  auth: DeliveryAuth,
+  scope: DeliveryScope,
   contentTypeApiId: string,
   slug: string,
   query: DeliveryQuery,
   baseUrl: string,
 ): Promise<{ data: DeliveryEntry; meta: Record<string, unknown> }> {
   const contentType = await findContentTypeByApiId(
-    auth.workspace.id,
-    auth.apiKey.environmentId,
+    scope.workspaceId,
+    scope.environmentId,
     contentTypeApiId,
   );
   if (!contentType) throw new AppError("NOT_FOUND", "Content type not found");
 
-  const result = await listPublishedEntries(auth.workspace.id, auth.apiKey.environmentId, {
+  const result = await listPublishedEntries(scope.workspaceId, scope.environmentId, {
     where: [
       { field: "contentTypeId", op: "==", value: contentType.id },
       { field: "slug", op: "==", value: slug },
@@ -328,19 +333,19 @@ export async function deliveryGetBySlug(
   if (!entry) throw new AppError("NOT_FOUND", "Entry not found");
 
   const ctx: DeliveryContext = {
-    workspaceId: auth.workspace.id,
-    environmentId: auth.apiKey.environmentId,
+    workspaceId: scope.workspaceId,
+    environmentId: scope.environmentId,
     baseUrl,
     include: Math.min(query.include ?? 1, 3),
     contentTypeCache: new Map([[contentType.id, contentType]]),
     visited: new Set([entry.id]),
   };
   const data = await toDeliveryEntry(ctx, entry, contentType, new Map());
-  return { data, meta: { environment: auth.apiKey.environmentId } };
+  return { data, meta: { environment: scope.environmentId } };
 }
 
 export async function deliveryAssets(
-  auth: DeliveryAuth,
+  scope: DeliveryScope,
   query: { limit?: number; cursor?: string; q?: string },
   baseUrl: string,
 ): Promise<{ data: DeliveryAsset[]; meta: Record<string, unknown> }> {
@@ -348,7 +353,7 @@ export async function deliveryAssets(
   const q = query.q?.trim().toLowerCase();
   if (q) {
     const { listAssets } = await import("@/repositories/asset.repository");
-    const page = await listAssets(auth.workspace.id, { limit: 100 });
+    const page = await listAssets(scope.workspaceId, { limit: 100 });
     const filtered = page.items.filter(
       (asset) =>
         asset.fileName.toLowerCase().includes(q) ||
@@ -356,17 +361,17 @@ export async function deliveryAssets(
     );
     return {
       data: filtered.slice(0, limit).map((asset) => toDeliveryAsset(asset, baseUrl)),
-      meta: { total: filtered.length, limit, nextCursor: null, environment: auth.apiKey.environmentId },
+      meta: { total: filtered.length, limit, nextCursor: null, environment: scope.environmentId },
     };
   }
 
   const { listAssets, countAssets } = await import("@/repositories/asset.repository");
   const [page, total] = await Promise.all([
-    listAssets(auth.workspace.id, {
+    listAssets(scope.workspaceId, {
       limit,
       cursor: query.cursor ? decodeCursor(query.cursor) : null,
     }),
-    countAssets(auth.workspace.id),
+    countAssets(scope.workspaceId),
   ]);
   return {
     data: page.items.map((asset) => toDeliveryAsset(asset, baseUrl)),
@@ -374,7 +379,7 @@ export async function deliveryAssets(
       total,
       limit,
       nextCursor: page.nextCursor ? encodeCursor(page.nextCursor) : null,
-      environment: auth.apiKey.environmentId,
+      environment: scope.environmentId,
     },
   };
 }

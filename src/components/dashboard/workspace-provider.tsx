@@ -117,7 +117,6 @@ export function useWorkspaceHref() {
       entries: `/w/${workspace.slug}/entries`,
       assets: `/w/${workspace.slug}/assets`,
       users: `/w/${workspace.slug}/users`,
-      apiKeys: `/w/${workspace.slug}/api-keys`,
       environments: `/w/${workspace.slug}/environments`,
       activity: `/w/${workspace.slug}/activity`,
       settings: `/w/${workspace.slug}/settings`,

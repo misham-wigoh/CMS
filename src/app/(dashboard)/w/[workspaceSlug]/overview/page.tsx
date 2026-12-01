@@ -6,8 +6,8 @@ import {
   Blocks,
   FileText,
   FolderOpen,
+  Layers,
   Plus,
-  Send,
   Sparkles,
 } from "lucide-react";
 import { PageHeader, MetaItem, SectionHeader } from "@/components/ui/page-header";
@@ -311,10 +311,10 @@ export default async function OverviewPage({
             href: `${base}/assets`,
           },
           {
-            icon: Send,
-            title: "Delivery API",
-            body: "Read-only keys, published snapshots only, cursor pagination and expansion.",
-            href: `${base}/api-keys`,
+            icon: Layers,
+            title: "Environments",
+            body: "Master, development and staging scopes for models, entries and publishing.",
+            href: `${base}/environments`,
           },
           {
             icon: Blocks,

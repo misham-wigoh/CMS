@@ -9,7 +9,7 @@ import {
 describe("role permission matrix", () => {
   it("gives owners every permission", () => {
     expect(hasPermission("owner", "workspace.delete")).toBe(true);
-    expect(hasPermission("owner", "apiKeys.create")).toBe(true);
+    expect(hasPermission("owner", "workspace.update")).toBe(true);
     expect(hasPermission("owner", "entries.publish")).toBe(true);
   });
 
@@ -19,7 +19,7 @@ describe("role permission matrix", () => {
     expect(hasPermission("editor", "assets.upload")).toBe(true);
     expect(hasPermission("editor", "contentTypes.create")).toBe(false);
     expect(hasPermission("editor", "members.invite")).toBe(false);
-    expect(hasPermission("editor", "apiKeys.read")).toBe(false);
+    expect(hasPermission("editor", "members.invite")).toBe(false);
   });
 
   it("makes viewers read-only", () => {

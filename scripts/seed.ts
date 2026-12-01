@@ -4,7 +4,7 @@
  *   npm run seed
  *
  * Demo login: demo@wigoh.local / demo1234
- * The generated delivery API key is written to .data/demo-api-key.txt.
+ * Published content is served by the public Delivery API; no key is generated.
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -30,7 +30,6 @@ import {
 import { createContentType } from "@/services/content-type.service";
 import { createEntryForContext, updateEntryForContext } from "@/services/entry.service";
 import { publishEntry } from "@/services/publishing.service";
-import { createApiKey } from "@/services/api-key.service";
 import { uploadObject } from "@/lib/storage";
 import { createCoverPng, type CoverPalette } from "./lib/png";
 import { newId, nowIso, slugify } from "@/lib/utils";
@@ -734,7 +733,7 @@ async function main() {
       slug: "a-development-draft",
       excerpt: "This entry exists only in the development environment to demonstrate isolation.",
       body: richDoc(
-        p("Environment-scoped content. It will never appear in master or through a master delivery key."),
+        p("Environment-scoped content. It will never appear in master or through the master delivery endpoint."),
       ),
       cover_image: covers[4].id,
       author: authorIds[0],
@@ -826,15 +825,6 @@ async function main() {
   });
   console.log("· Isolated tenant seeded");
 
-  /* ── API key ────────────────────────────────────────────────────────────── */
-
-  const { secret } = await createApiKey(ctx, {
-    name: "Northwind marketing site",
-    environmentId: "master",
-    permissions: ["delivery.read"],
-  });
-  await fs.writeFile(path.join(dataDir, "demo-api-key.txt"), `${secret}\n`, "utf8");
-
   // Spread the audit trail across recent weeks so the activity view reads naturally.
   const auditPage = await db.list<{ id: string; timestamp: string }>(
     paths.auditLogs(northwind.id),
@@ -857,7 +847,7 @@ async function main() {
   console.log("  Password   demo1234");
   console.log("  Workspaces Northwind Studio, Hearth & Field");
   console.log("  Entries    " + entries.items.length + " in Northwind / master");
-  console.log("  API key    " + path.join(dataDir, "demo-api-key.txt"));
+  console.log("  Delivery   http://localhost:3000/api/v1/delivery/cancer-institute/post");
   console.log("  ─────────────────────────────────────────────");
   console.log("");
 }

@@ -22,9 +22,6 @@ export const PERMISSIONS = [
   "assets.upload",
   "assets.update",
   "assets.delete",
-  "apiKeys.read",
-  "apiKeys.create",
-  "apiKeys.revoke",
   "environments.read",
   "environments.create",
   "environments.delete",
@@ -64,7 +61,6 @@ const ADMIN: Permission[] = [
   "contentTypes.delete",
   "assets.delete",
   "environments.create",
-  "apiKeys.read",
   "audit.read",
 ];
 
@@ -93,7 +89,7 @@ export function canManageRole(actorRole: Role, targetRole: Role): boolean {
 }
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  owner: "Full access, billing, members and API keys.",
+  owner: "Full access, billing, members and workspace settings.",
   admin: "Content models, entries, media, environments and members.",
   editor: "Create, edit and publish content. Upload media.",
   viewer: "Read-only access to content and media.",

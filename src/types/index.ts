@@ -232,19 +232,6 @@ export interface Asset {
   updatedAt: string;
 }
 
-export interface ApiKey {
-  id: ID;
-  name: string;
-  keyHash: string;
-  keyPrefix: string;
-  permissions: string[];
-  environmentId: ID;
-  createdBy: ID;
-  createdAt: string;
-  lastUsedAt: string | null;
-  revokedAt: string | null;
-}
-
 export interface AuditLog {
   id: ID;
   userId: ID;

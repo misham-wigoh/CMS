@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getPageWorkspaceContext } from "@/lib/auth/guard";
 import { getMembers } from "@/services/workspace.service";
+import { getContentTypesForEnvironment } from "@/services/content-type.service";
 import { getDataDriver } from "@/lib/firebase/config";
 import { WorkspaceSettings } from "@/components/settings/workspace-settings";
 
@@ -13,7 +14,21 @@ export default async function SettingsPage({
 }) {
   const { workspaceSlug } = await params;
   const ctx = await getPageWorkspaceContext(workspaceSlug);
-  const members = await getMembers(ctx.workspace.id);
+  const [members, contentTypesByEnvEntries] = await Promise.all([
+    getMembers(ctx.workspace.id),
+    Promise.all(
+      ctx.environments.map(async (env) => {
+        const types = await getContentTypesForEnvironment(ctx.workspace.id, env.id);
+        return [
+          env.id,
+          types
+            .filter((ct) => ct.status === "active")
+            .map((ct) => ({ apiId: ct.apiId, name: ct.name })),
+        ] as const;
+      }),
+    ),
+  ]);
+  const contentTypesByEnvironment = Object.fromEntries(contentTypesByEnvEntries);
 
   return (
     <WorkspaceSettings
@@ -25,6 +40,8 @@ export default async function SettingsPage({
         createdAt: ctx.workspace.createdAt,
       }}
       environments={ctx.environments}
+      contentTypesByEnvironment={contentTypesByEnvironment}
+      baseUrl={process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}
       memberCount={members.filter((member) => member.status === "active").length}
       driver={getDataDriver()}
       storage={

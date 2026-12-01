@@ -150,8 +150,8 @@ export function EnvironmentsManager({ environments }: { environments: Environmen
         <p className="mt-2 max-w-3xl text-[11.5px] leading-relaxed text-muted">
           Content types, entries, revisions and published snapshots are stored under each
           environment. Creating an environment can clone the content model, but never clones
-          entries. Delivery keys carry a single environment ID and cannot switch it, so staging
-          credentials can never read master content.
+          entries. Delivery URLs select exactly one environment (`?environment=`), so a staging
+          request can never read master content.
         </p>
       </div>
 
@@ -213,7 +213,7 @@ export function EnvironmentsManager({ environments }: { environments: Environmen
           if (!open) setDeleteTarget(null);
         }}
         title={`Delete “${deleteTarget?.name ?? ""}”?`}
-        description="All content types, entries, revisions and published snapshots in this environment are removed. API keys scoped to it stop working."
+        description="All content types, entries, revisions and published snapshots in this environment are removed. Published content in it stops being served."
         confirmLabel="Delete environment"
         destructive
         requireText={deleteTarget?.id}

@@ -10,7 +10,6 @@ import {
   CircleUser,
   FileText,
   FolderOpen,
-  KeyRound,
   LayoutDashboard,
   Layers,
   LogOut,
@@ -61,10 +60,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     { label: "Entries", href: `${base}/entries`, icon: FileText, index: "03" },
     { label: "Media Library", href: `${base}/assets`, icon: FolderOpen, index: "04" },
     { label: "Users & Permissions", href: `${base}/users`, icon: CircleUser, index: "05", permission: "members.read" },
-    { label: "API Keys", href: `${base}/api-keys`, icon: KeyRound, index: "06", permission: "apiKeys.read" },
-    { label: "Environments", href: `${base}/environments`, icon: Layers, index: "07", permission: "environments.read" },
-    { label: "Activity Logs", href: `${base}/activity`, icon: Activity, index: "08", permission: "audit.read" },
-    { label: "Settings", href: `${base}/settings`, icon: Settings, index: "09" },
+    { label: "Environments", href: `${base}/environments`, icon: Layers, index: "06", permission: "environments.read" },
+    { label: "Activity Logs", href: `${base}/activity`, icon: Activity, index: "07", permission: "audit.read" },
+    { label: "Settings", href: `${base}/settings`, icon: Settings, index: "08" },
   ];
 
   useEffect(() => {
@@ -374,15 +372,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   <FolderOpen />
                   Media asset
                 </DropdownMenuItem>
-                {hasPermission(role, "apiKeys.create") ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={() => router.push(`${base}/api-keys?create=1`)}>
-                      <KeyRound />
-                      API key
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
 

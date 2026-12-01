@@ -9,7 +9,6 @@ import type {
   Workspace,
   WorkspaceMember,
   Environment,
-  ApiKey,
 } from "@/types";
 
 export const paths = {
@@ -50,9 +49,6 @@ export const paths = {
   assets: (workspaceId: string) => `workspaces/${workspaceId}/assets`,
   asset: (workspaceId: string, id: string) => `workspaces/${workspaceId}/assets/${id}`,
 
-  apiKeys: (workspaceId: string) => `workspaces/${workspaceId}/apiKeys`,
-  apiKey: (workspaceId: string, id: string) => `workspaces/${workspaceId}/apiKeys/${id}`,
-
   auditLogs: (workspaceId: string) => `workspaces/${workspaceId}/auditLogs`,
 
   uniqueValues: (workspaceId: string, environmentId: string) =>
@@ -67,7 +63,6 @@ export type RevisionRecord = ContentRevision;
 export type PublishedEntryRecord = PublishedEntry;
 export type ContentTypeRecord = ContentType;
 export type AssetRecord = Asset;
-export type ApiKeyRecord = ApiKey;
 export type AuditLogRecord = AuditLog;
 export type WorkspaceRecord = Workspace;
 export type MemberRecord = WorkspaceMember;

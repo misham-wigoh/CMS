@@ -49,7 +49,6 @@ async function run() {
     ["entries", "/w/northwind/entries"],
     ["assets", "/w/northwind/assets"],
     ["users", "/w/northwind/users"],
-    ["api-keys", "/w/northwind/api-keys"],
     ["environments", "/w/northwind/environments"],
     ["activity", "/w/northwind/activity"],
     ["settings", "/w/northwind/settings"],

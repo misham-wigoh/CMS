@@ -28,8 +28,8 @@ const FEATURES = [
   {
     index: "03",
     title: "Deliver anywhere",
-    body: "A read-only delivery API with API keys, filtering, reference expansion, cursors and edge caching. Point any site at it.",
-    detail: "GET /api/v1/delivery/blog-post?include=1",
+    body: "A public read-only delivery API with filtering, reference expansion, cursors and edge caching. Point any site at it — no keys required.",
+    detail: "GET /api/v1/delivery/{workspace}/post?include=1",
   },
   {
     index: "04",
@@ -256,19 +256,19 @@ export default async function LandingPage() {
               </div>
               <div className="px-4 py-3 font-mono text-[10.5px] leading-relaxed">
                 <p className="text-moss-soft/80">
-                  <span className="text-accent">GET</span> /api/v1/delivery/blog-post?include=1&amp;limit=2
+                  <span className="text-accent">GET</span> /api/v1/delivery/northwind/blog-post?include=1&amp;limit=2
                 </p>
-                <p className="mt-1 text-cream/30">Authorization: Bearer lgr_ws_…</p>
+                <p className="mt-1 text-cream/30">Accept: application/json</p>
               </div>
               <div className="border-t border-cream/10 px-4 py-2.5">
                 <span className="mono text-[9px] uppercase tracking-[0.14em] text-cream/35">200 OK</span>
               </div>
               <pre className="overflow-x-auto px-4 py-3 font-mono text-[10px] leading-relaxed text-cream/60">
-{`{
+                {`{
   "data": [
     {
       "id": "ent_9f2k",
-      "contentType": "blog-post",
+      "contentType": "post",
       "slug": "quiet-interfaces",
       "fields": {
         "title": "On quiet interfaces",

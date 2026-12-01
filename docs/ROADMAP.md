@@ -110,7 +110,7 @@ Wigoh CMS currently implements foundational multi-tenant workspaces, dynamic con
    - **Target**: Restricting sensitive fields.
    - **Specification**:
      - Configurable read/write role matrix on individual field definitions.
-     - Redaction during delivery if API key lacks permission scope.
+     - Redaction during management reads and delivery based on the caller's role or public scope.
 
 ---
 
